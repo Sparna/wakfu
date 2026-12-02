@@ -106,8 +106,15 @@ const TABLES = [
 const MIGRATIONS = [
   "ALTER TABLE magic_links ADD COLUMN IF NOT EXISTS purpose TEXT NOT NULL DEFAULT 'login'",
   "ALTER TABLE magic_links ADD COLUMN IF NOT EXISTS password_hash TEXT",
-  "ALTER TABLE magic_links ADD COLUMN IF NOT EXISTS display_name TEXT"
+  "ALTER TABLE magic_links ADD COLUMN IF NOT EXISTS display_name TEXT",
+  "ALTER TABLE users ADD COLUMN IF NOT EXISTS main_character_id TEXT",
+  "ALTER TABLE characters ADD COLUMN IF NOT EXISTS photo BYTEA",
+  "ALTER TABLE characters ADD COLUMN IF NOT EXISTS photo_type TEXT",
+  "ALTER TABLE characters ADD COLUMN IF NOT EXISTS photo_at TEXT"
 ];
+
+/* As consultas de personagem não trazem a foto: ela sai só pela rota da foto. */
+const CHAR_COLS = "id, user_id, name, class_name, server_name, level, revision, updated_at, created_at, photo_type, photo_at";
 
 function toPg(text) {
   let n = 0;
@@ -290,7 +297,7 @@ export async function deleteUser(db, userId) {
 }
 
 export async function listCharacters(db, userId) {
-  return many(db, "SELECT * FROM characters WHERE user_id = ? ORDER BY created_at", [userId]);
+  return many(db, `SELECT ${CHAR_COLS} FROM characters WHERE user_id = ? ORDER BY created_at`, [userId]);
 }
 
 export async function countCharacters(db, userId) {
@@ -299,7 +306,7 @@ export async function countCharacters(db, userId) {
 }
 
 export async function getCharacter(db, id) {
-  return one(db, "SELECT * FROM characters WHERE id = ?", [id]);
+  return one(db, `SELECT ${CHAR_COLS} FROM characters WHERE id = ?`, [id]);
 }
 
 export async function createCharacter(db, row) {
@@ -311,6 +318,9 @@ export async function createCharacter(db, row) {
   const owner = await getUser(db, row.userId);
   if (owner && !owner.active_character_id) {
     await run(db, "UPDATE users SET active_character_id = ? WHERE id = ?", [row.id, row.userId]);
+  }
+  if (owner && !owner.main_character_id) {
+    await run(db, "UPDATE users SET main_character_id = ? WHERE id = ?", [row.id, row.userId]);
   }
   return getCharacter(db, row.id);
 }
@@ -332,10 +342,35 @@ export async function updateCharacter(db, id, fields) {
 export async function deleteCharacter(db, id, userId) {
   await run(db, "DELETE FROM characters WHERE id = ?", [id]);
   const user = await getUser(db, userId);
-  if (user && user.active_character_id === id) {
-    const next = (await listCharacters(db, userId))[0];
-    await run(db, "UPDATE users SET active_character_id = ? WHERE id = ?", [next ? next.id : null, userId]);
+  if (!user) return;
+  const first = (await listCharacters(db, userId))[0];
+  const main = user.main_character_id === id ? (first ? first.id : null) : user.main_character_id;
+  if (user.main_character_id === id) {
+    await run(db, "UPDATE users SET main_character_id = ? WHERE id = ?", [main, userId]);
   }
+  if (user.active_character_id === id) {
+    await run(db, "UPDATE users SET active_character_id = ? WHERE id = ?", [main || (first ? first.id : null), userId]);
+  }
+}
+
+export async function setMainCharacter(db, userId, characterId) {
+  await run(db, "UPDATE users SET main_character_id = ? WHERE id = ?", [characterId, userId]);
+}
+
+export async function setCharacterPhoto(db, id, bytes, type) {
+  await run(db, "UPDATE characters SET photo = ?, photo_type = ?, photo_at = ? WHERE id = ?", [bytes, type, nowIso(), id]);
+  return getCharacter(db, id);
+}
+
+export async function clearCharacterPhoto(db, id) {
+  await run(db, "UPDATE characters SET photo = NULL, photo_type = NULL, photo_at = NULL WHERE id = ?", [id]);
+  return getCharacter(db, id);
+}
+
+export async function getCharacterPhoto(db, id) {
+  return one(db, `SELECT c.photo, c.photo_type, c.user_id, u.public_profile
+    FROM characters c JOIN users u ON u.id = c.user_id
+    WHERE c.id = ? AND c.photo IS NOT NULL`, [id]);
 }
 
 export async function setActiveCharacter(db, userId, characterId) {
@@ -488,6 +523,10 @@ export async function exportUser(db, userId) {
   };
 }
 
+export function photoUrl(row) {
+  return row.photo_at ? `/api/characters/${row.id}/photo?v=${encodeURIComponent(row.photo_at)}` : null;
+}
+
 export function publicCharacter(row) {
   return {
     id: row.id,
@@ -496,7 +535,8 @@ export function publicCharacter(row) {
     serverName: row.server_name,
     level: row.level,
     revision: row.revision,
-    updatedAt: row.updated_at
+    updatedAt: row.updated_at,
+    photoUrl: photoUrl(row)
   };
 }
 

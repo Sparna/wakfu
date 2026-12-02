@@ -22,7 +22,7 @@ Lista das ideias para o site da Jornada no Wakfu e a situação de cada uma.
 | Login com perfis | Pronto | Admin, editor sênior, editor júnior, VideoMaker, Tradutor e Usuário. Falta tirar ou rebaixar um perfil. |
 | Pedido de perfil | Pronto | Editor júnior entra na hora. Os outros perfis esperam aprovação na `/oficina`. |
 | Júnior e sênior | Pronto, com ressalva | Quem revisa a edição ainda não vê o conteúdo antes de aprovar. |
-| Usuários guardam progresso e builds | Pronto para o progresso | As builds dependem do Build Maker. |
+| Usuários guardam progresso e builds | Pronto para o progresso | Até 12 personagens por conta, cada um com o próprio progresso, foto e um marcado como principal. As builds dependem do Build Maker. |
 | Dungeon Completer | Começo | Poucas masmorras, algumas com chefe "a confirmar". A oficina só edita o texto do chefe. |
 | Class Guide | Começo | A oficina só edita a introdução. Mecânica, skills e combos ainda não são editáveis, e os vídeos aparecem como link, sem player. |
 

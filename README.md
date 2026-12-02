@@ -1,6 +1,6 @@
 Projeto voltado à pagina e guide de wakfu.
 
-O guia abre sem conta. Quem entra leva o progresso de cada personagem para outro aparelho. Tema, página aberta e menu ficam no navegador.
+O guia abre sem conta. Quem entra leva o progresso de cada personagem para outro aparelho. A conta tem até 12 personagens, cada um com foto opcional (PNG, JPEG ou WebP, reduzida para 256×256 no navegador), e um deles fica marcado como principal: é o que abre primeiro num aparelho novo e aparece em destaque no perfil público. Tema, página aberta e menu ficam no navegador.
 
 O progresso fica no Postgres. Na máquina local:
 

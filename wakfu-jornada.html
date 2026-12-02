@@ -444,6 +444,23 @@ kbd{font-family:var(--f-display);font-size:.82em;border:1px solid currentColor;b
 .note-box{display:flex;flex-direction:column;gap:6px;font-weight:800}
 .note-box textarea{font:inherit;font-weight:600;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:8px 10px;min-height:72px;resize:vertical}
 .sync-msg{color:var(--mute)}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#contaBtn{gap:8px}
+.conta-ava{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:0 0 24px}
+.conta-ava.ini,.char-ava.ini{display:grid;place-items:center;background:var(--brand);color:var(--on-brand);font-family:var(--f-display);font-weight:600}
+.conta-ava.ini{font-size:.8rem}
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.char-card{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.char-card.main{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.char-top{display:flex;gap:12px;align-items:center}
+.char-photo{position:relative;cursor:pointer;flex:0 0 64px}
+.char-ava{width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;border:2px solid var(--line)}
+.char-ava.ini{font-size:1.6rem}
+.char-cam{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:var(--paper);border:1px solid var(--line);display:grid;place-items:center;font-size:.8rem}
+.char-photo:focus-within .char-ava,.char-photo:hover .char-ava{border-color:var(--brand)}
+.char-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.char-tx b{font-size:1.05rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.char-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
 </style>
 </head>
 <body>

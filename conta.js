@@ -117,10 +117,50 @@
       btn.title = syncProblem || "Entrar para levar o progresso a outro aparelho";
       return;
     }
-    const character = (session.characters || []).find((item) => item.id === session.activeCharacterId);
+    const character = (session.characters || []).find((item) => item.id === activeId)
+      || (session.characters || []).find((item) => item.id === session.activeCharacterId);
     const name = character ? character.name : "Conta";
-    btn.textContent = syncProblem ? name + " · pendente" : name;
+    btn.innerHTML = (character ? avatar(character, "conta-ava") : "") + `<span>${esc(syncProblem ? name + " · pendente" : name)}</span>`;
     btn.title = syncProblem || "Progresso deste personagem";
+  }
+
+  /* Foto do personagem, ou a inicial do nome num círculo. */
+  function avatar(character, cls) {
+    if (character.photoUrl) return `<img class="${cls}" src="${esc(character.photoUrl)}" alt="">`;
+    const letter = (String(character.name || "?").trim()[0] || "?").toUpperCase();
+    return `<span class="${cls} ini" aria-hidden="true">${esc(letter)}</span>`;
+  }
+
+  /* Corta no centro e reduz para 256×256 antes de enviar. */
+  async function shrinkPhoto(file) {
+    if (!/^image\//.test(file.type)) throw new Error("Escolha uma imagem.");
+    const bitmap = await createImageBitmap(file);
+    const side = Math.min(bitmap.width, bitmap.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 256;
+    canvas.getContext("2d").drawImage(bitmap,
+      (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 256, 256);
+    bitmap.close();
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", 0.85));
+    if (blob && blob.type === "image/webp") return blob;
+    return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+  }
+
+  async function uploadPhoto(id, file) {
+    const blob = await shrinkPhoto(file);
+    const res = await fetch("/api/characters/" + id + "/photo", {
+      method: "PUT",
+      credentials: "same-origin",
+      headers: { "content-type": blob.type, "x-csrf": csrf() },
+      body: blob
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || "Não consegui salvar a foto.");
+    return data.character;
+  }
+
+  function replaceCharacter(character) {
+    session.characters = (session.characters || []).map((item) => item.id === character.id ? character : item);
   }
 
   function statusText() {
@@ -180,13 +220,28 @@
     paintButton();
   }
 
+  /* Neste aparelho abre o personagem que já estava nele; num aparelho novo, o principal. */
+  function pickCharacter() {
+    const list = session.characters || [];
+    const bound = localStorage.getItem(KEY_CHAR) || "";
+    return list.find((item) => item.id === bound)
+      || list.find((item) => item.id === session.mainCharacterId)
+      || list.find((item) => item.id === session.activeCharacterId)
+      || list[0];
+  }
+
   async function reconcile() {
-    let character = (session.characters || []).find((item) => item.id === session.activeCharacterId);
+    let character = pickCharacter();
+    if (character && character.id !== session.activeCharacterId) {
+      await api("POST", "/api/characters/" + character.id + "/active");
+      session.activeCharacterId = character.id;
+    }
     if (!character) {
       const created = await api("POST", "/api/characters", { name: "Meu personagem", level: wk.level });
       character = created.character;
       session.characters = [character];
       session.activeCharacterId = character.id;
+      session.mainCharacterId = character.id;
       activeId = character.id;
       const state = await api("PUT", "/api/characters/" + character.id + "/state", {
         mode: "union", level: wk.level, marks: localMarks(), notes: localNotes()
@@ -255,10 +310,11 @@
     body.innerHTML = `<p class="sync-msg" id="syncLine">${esc(statusText())}</p>
       ${merge}
       <section class="conta-card">
-        <h3>Personagem</h3>
-        <div class="conta-row" id="charList">${characters.map((character) =>
-          `<button class="tbtn" type="button" data-char="${esc(character.id)}">${esc(character.name)} · nv ${character.level}${character.id === session.activeCharacterId ? " · ativo" : ""}</button>`
-        ).join("") || "<span class='small muted'>Nenhum ainda.</span>"}</div>
+        <h3>Seus personagens <span class="small muted">${characters.length} de 12</span></h3>
+        <p class="small muted">Cada personagem tem o próprio progresso. O principal abre primeiro num aparelho novo e aparece em destaque no seu perfil.</p>
+        <div class="char-grid" id="charList">${characterCards(characters) || "<p class='small muted'>Nenhum ainda.</p>"}</div>
+        <p class="small" id="charMsg"></p>
+        <h3>Novo personagem</h3>
         <form id="charForm" class="conta-grid">
           <input id="charName" required maxlength="40" placeholder="Nome">
           <input id="charClass" maxlength="40" list="classList" placeholder="Classe">
@@ -306,8 +362,14 @@
           <button class="tbtn" type="submit">Apagar conta</button>
         </form>
       </section>`;
-    for (const button of body.querySelectorAll("[data-char]")) {
-      button.addEventListener("click", () => activate(button.dataset.char));
+    for (const button of body.querySelectorAll("[data-act]")) {
+      button.addEventListener("click", () => onCharAction(button.dataset.act, button.dataset.id));
+    }
+    for (const input of body.querySelectorAll("input[data-photo]")) {
+      input.addEventListener("change", () => onPhoto(input.dataset.photo, input));
+    }
+    for (const form of body.querySelectorAll("form[data-edit]")) {
+      form.addEventListener("submit", (event) => onEditCharacter(event, form));
     }
     for (const button of body.querySelectorAll("[data-share]")) {
       button.addEventListener("click", () => share(button.dataset.share));
@@ -326,6 +388,122 @@
       union.addEventListener("click", () => choose("union"));
       $("mergeDevice").addEventListener("click", () => choose("replace"));
       $("mergeAccount").addEventListener("click", () => choose("theirs"));
+    }
+  }
+
+  let editingId = "";
+
+  function characterCards(characters) {
+    const list = [...characters].sort((a, b) =>
+      (b.id === session.mainCharacterId) - (a.id === session.mainCharacterId));
+    return list.map((character) => {
+      const id = esc(character.id);
+      const isMain = character.id === session.mainCharacterId;
+      const here = character.id === activeId;
+      const level = here ? Number(wk.level) || character.level : character.level;
+      const info = [character.className, character.serverName].filter(Boolean).map(esc).join(" · ");
+      const editing = editingId === character.id;
+      return `<article class="char-card${isMain ? " main" : ""}${here ? " here" : ""}">
+        <div class="char-top">
+          <label class="char-photo" title="${character.photoUrl ? "Trocar a foto" : "Pôr uma foto"}">
+            ${avatar(character, "char-ava")}
+            <input type="file" accept="image/png,image/jpeg,image/webp" data-photo="${id}" class="sr-only">
+            <span class="char-cam" aria-hidden="true">📷</span>
+            <span class="sr-only">${character.photoUrl ? "Trocar a foto de" : "Pôr uma foto em"} ${esc(character.name)}</span>
+          </label>
+          <div class="char-tx">
+            <b>${esc(character.name)}</b>
+            <span class="small muted">${info ? info + " · " : ""}nível ${level}</span>
+            <span class="char-tags">${isMain ? '<span class="chip c-ok">★ principal</span>' : ""}${here ? '<span class="chip c-wait">neste aparelho</span>' : ""}</span>
+          </div>
+        </div>
+        ${editing ? `<form class="conta-grid" data-edit="${id}">
+            <input name="name" required maxlength="40" value="${esc(character.name)}" aria-label="Nome">
+            <input name="className" maxlength="40" list="classList" value="${esc(character.className)}" placeholder="Classe" aria-label="Classe">
+            <input name="serverName" maxlength="40" value="${esc(character.serverName)}" placeholder="Servidor" aria-label="Servidor">
+            <button class="tbtn" type="submit">Salvar</button>
+            <button class="tbtn" type="button" data-act="cancel" data-id="${id}">Cancelar</button>
+          </form>` : `<div class="conta-row">
+            ${here ? "" : `<button class="tbtn" type="button" data-act="use" data-id="${id}">Usar aqui</button>`}
+            ${isMain ? "" : `<button class="tbtn" type="button" data-act="main" data-id="${id}">Tornar principal</button>`}
+            <button class="tbtn" type="button" data-act="edit" data-id="${id}">Editar</button>
+            ${character.photoUrl ? `<button class="tbtn" type="button" data-act="nophoto" data-id="${id}">Tirar foto</button>` : ""}
+            <button class="tbtn" type="button" data-act="delete" data-id="${id}">Apagar</button>
+          </div>`}
+      </article>`;
+    }).join("");
+  }
+
+  function charMessage(text) {
+    const msg = $("charMsg");
+    if (msg) msg.textContent = text;
+  }
+
+  async function onCharAction(act, id) {
+    const character = (session.characters || []).find((item) => item.id === id);
+    if (!character) return;
+    try {
+      if (act === "use") return activate(id);
+      if (act === "edit" || act === "cancel") {
+        editingId = act === "edit" ? id : "";
+        return render();
+      }
+      if (act === "main") {
+        session = await api("POST", "/api/characters/" + id + "/main");
+        paintButton();
+        return render();
+      }
+      if (act === "nophoto") {
+        const done = await api("DELETE", "/api/characters/" + id + "/photo");
+        replaceCharacter(done.character);
+        paintButton();
+        return render();
+      }
+      if (act === "delete") {
+        if (!confirm(`Apagar ${character.name} e todo o progresso dele? Isso não tem volta.`)) return;
+        const wasHere = id === activeId;
+        await api("DELETE", "/api/characters/" + id);
+        await reloadMe();
+        if (wasHere) {
+          activeId = "";
+          localStorage.removeItem(KEY_CHAR);
+          if ((session.characters || []).length) await activate(pickCharacter().id);
+        }
+        return render();
+      }
+    } catch (error) {
+      charMessage(error.message);
+    }
+  }
+
+  async function onPhoto(id, input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    charMessage("Enviando a foto…");
+    try {
+      replaceCharacter(await uploadPhoto(id, file));
+      paintButton();
+      render();
+    } catch (error) {
+      charMessage(error.message || "Não consegui salvar a foto.");
+    }
+  }
+
+  async function onEditCharacter(event, form) {
+    event.preventDefault();
+    const data = new FormData(form);
+    try {
+      const saved = await api("PATCH", "/api/characters/" + form.dataset.edit, {
+        name: data.get("name"),
+        className: data.get("className"),
+        serverName: data.get("serverName")
+      });
+      replaceCharacter(saved.character);
+      editingId = "";
+      paintButton();
+      render();
+    } catch (error) {
+      charMessage(error.message);
     }
   }
 
@@ -496,6 +674,7 @@
         level: $("charLevel").value
       });
       session.characters.push(created.character);
+      if (!session.mainCharacterId) session.mainCharacterId = created.character.id;
       session.activeCharacterId = created.character.id;
       activeId = created.character.id;
       const state = await api("GET", "/api/characters/" + activeId + "/state");

@@ -89,6 +89,17 @@ function cleanSetBody(body, items) {
   return { note, slots };
 }
 
+/* Tipo da imagem pelos primeiros bytes. Qualquer outra coisa (SVG, HTML...) é recusada. */
+export function imageType(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 12) return null;
+  if (buf[0] === 0x89 && buf.toString("ascii", 1, 4) === "PNG") return "image/png";
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "image/jpeg";
+  if (buf.toString("ascii", 0, 4) === "RIFF" && buf.toString("ascii", 8, 12) === "WEBP") return "image/webp";
+  return null;
+}
+
+const PHOTO_MAX = 300 * 1024;
+
 function page(title, body) {
   return `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
@@ -213,6 +224,7 @@ export function createApp({ db, root, devMagicLink = false, catalog, notify = no
         hasPassword: !!user.password_hash
       },
       activeCharacterId: user.active_character_id,
+      mainCharacterId: user.main_character_id,
       characters: (await dbx.listCharacters(db, user.id)).map(dbx.publicCharacter)
     };
   }
@@ -523,6 +535,50 @@ export function createApp({ db, root, devMagicLink = false, catalog, notify = no
     res.json({ activeCharacterId: character.id });
   });
 
+  app.post("/api/characters/:id/main", async (req, res) => {
+    if (!csrfOk(req, res)) return;
+    const user = await requireUser(req, res);
+    if (!user) return;
+    const character = await ownCharacter(user, req.params.id, res);
+    if (!character) return;
+    await dbx.setMainCharacter(db, user.id, character.id);
+    res.json(await mePayload(await dbx.getUser(db, user.id)));
+  });
+
+  app.put("/api/characters/:id/photo", express.raw({ type: () => true, limit: PHOTO_MAX }), async (req, res) => {
+    if (!csrfOk(req, res)) return;
+    const user = await requireUser(req, res);
+    if (!user) return;
+    const character = await ownCharacter(user, req.params.id, res);
+    if (!character) return;
+    const type = imageType(req.body);
+    if (!type) return res.status(400).json({ message: "A foto precisa ser PNG, JPEG ou WebP." });
+    const updated = await dbx.setCharacterPhoto(db, character.id, req.body, type);
+    res.json({ character: dbx.publicCharacter(updated) });
+  });
+
+  app.delete("/api/characters/:id/photo", async (req, res) => {
+    if (!csrfOk(req, res)) return;
+    const user = await requireUser(req, res);
+    if (!user) return;
+    const character = await ownCharacter(user, req.params.id, res);
+    if (!character) return;
+    const updated = await dbx.clearCharacterPhoto(db, character.id);
+    res.json({ character: dbx.publicCharacter(updated) });
+  });
+
+  /* A foto abre para o dono e, se o perfil for público, para quem abrir o perfil. */
+  app.get("/api/characters/:id/photo", async (req, res) => {
+    const photo = await dbx.getCharacterPhoto(db, req.params.id);
+    const viewer = photo && !photo.public_profile ? await currentUser(req) : null;
+    if (!photo || (!photo.public_profile && (!viewer || viewer.id !== photo.user_id))) {
+      return res.status(404).json({ message: "Foto não encontrada." });
+    }
+    res.set("Cache-Control", photo.public_profile ? "public, max-age=86400" : "private, max-age=86400");
+    res.set("Content-Security-Policy", "default-src 'none'");
+    res.type(photo.photo_type).send(photo.photo);
+  });
+
   app.get("/api/characters/:id/state", async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
@@ -641,7 +697,8 @@ export function createApp({ db, root, devMagicLink = false, catalog, notify = no
       id: user.id,
       displayName: user.display_name,
       characters: (await dbx.listCharacters(db, user.id)).map((row) => ({
-        name: row.name, className: row.class_name, serverName: row.server_name, level: row.level
+        name: row.name, className: row.class_name, serverName: row.server_name, level: row.level,
+        photoUrl: dbx.photoUrl(row), main: row.id === user.main_character_id
       })),
       sets: await dbx.publicSets(db, user.id)
     });
@@ -650,9 +707,16 @@ export function createApp({ db, root, devMagicLink = false, catalog, notify = no
   app.get("/u/:id", async (req, res) => {
     const user = await dbx.getUser(db, req.params.id);
     if (!user || !user.public_profile) return res.status(404).type("html").send(page("Perfil privado", "<p>Este perfil não está público.</p>"));
-    const characters = (await dbx.listCharacters(db, user.id)).map((row) =>
-      `<li><b>${esc(row.name)}</b> · nível ${row.level}${row.class_name ? ` · ${esc(row.class_name)}` : ""}${row.server_name ? ` · ${esc(row.server_name)}` : ""}</li>`
-    ).join("");
+    const rows = (await dbx.listCharacters(db, user.id))
+      .sort((a, b) => (b.id === user.main_character_id) - (a.id === user.main_character_id));
+    const characters = rows.map((row) => {
+      const url = dbx.photoUrl(row);
+      const face = url
+        ? `<img src="${esc(url)}" alt="" width="48" height="48" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px">`
+        : "";
+      const main = row.id === user.main_character_id ? " · ★ principal" : "";
+      return `<li style="list-style:none;margin:6px 0">${face}<b>${esc(row.name)}</b> · nível ${row.level}${row.class_name ? ` · ${esc(row.class_name)}` : ""}${row.server_name ? ` · ${esc(row.server_name)}` : ""}${main}</li>`;
+    }).join("");
     const sets = (await dbx.publicSets(db, user.id)).map((set) => `<li>${esc(set.title)}</li>`).join("");
     res.type("html").send(page(user.display_name, `
       <p>Personagens e sets públicos. A lista de quests não aparece aqui.</p>
@@ -682,8 +746,14 @@ export function createApp({ db, root, devMagicLink = false, catalog, notify = no
   });
 
   app.use((error, req, res, next) => {
-    console.error(error);
     if (res.headersSent) return next(error);
+    if (error.type === "entity.too.large") {
+      return res.status(413).json({ message: "O arquivo passou do tamanho permitido." });
+    }
+    if (error.type === "entity.parse.failed") {
+      return res.status(400).json({ message: "Os dados enviados vieram tortos." });
+    }
+    console.error(error);
     res.status(500).json({ message: "Não consegui concluir isso agora." });
   });
 

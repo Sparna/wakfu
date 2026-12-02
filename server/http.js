@@ -89,14 +89,9 @@ function cleanSetBody(body, items) {
   return { note, slots };
 }
 
-/* Tipo da imagem pelos primeiros bytes. Qualquer outra coisa (SVG, HTML...) é recusada. */
-export function imageType(buf) {
-  if (!Buffer.isBuffer(buf) || buf.length < 12) return null;
-  if (buf[0] === 0x89 && buf.toString("ascii", 1, 4) === "PNG") return "image/png";
-  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "image/jpeg";
-  if (buf.toString("ascii", 0, 4) === "RIFF" && buf.toString("ascii", 8, 12) === "WEBP") return "image/webp";
-  return null;
-}
+import { imageType } from "./images.js";
+
+export { imageType };
 
 const PHOTO_MAX = 300 * 1024;
 
@@ -117,10 +112,16 @@ function loadCatalog(root) {
   return { version: json.version || "0", items: new Set(Object.keys(json.items || {})), ids: json.ids || [], raw: json };
 }
 
-function hits(windowMs, max) {
+/* Contador por chave numa janela de tempo. As chaves vencidas saem a cada janela, para o mapa não crescer sem fim. */
+export function hits(windowMs, max) {
   const bucket = new Map();
+  let sweepAt = Date.now() + windowMs;
   return (key) => {
     const now = Date.now();
+    if (now > sweepAt) {
+      for (const [name, row] of bucket) if (now > row.reset) bucket.delete(name);
+      sweepAt = now + windowMs;
+    }
     const row = bucket.get(key) || { n: 0, reset: now + windowMs };
     if (now > row.reset) { row.n = 0; row.reset = now + windowMs; }
     row.n += 1;
@@ -129,7 +130,11 @@ function hits(windowMs, max) {
   };
 }
 
-export function createApp({ db, root, devMagicLink = false, catalog, notify = notifyAdmin } = {}) {
+/* Limites padrão. Os testes passam números menores em createApp({ limits }). */
+export const LIMITS = { perEmail: 8, perIp: 30, editsPerHour: 20, uploadsPerHour: 60 };
+
+export function createApp({ db, root, devMagicLink = false, catalog, notify = notifyAdmin, limits = {} } = {}) {
+  const lim = { ...LIMITS, ...limits };
   const app = express();
   for (const method of ["get", "post", "put", "patch", "delete"]) {
     const original = app[method].bind(app);
@@ -140,7 +145,14 @@ export function createApp({ db, root, devMagicLink = false, catalog, notify = no
     )));
   }
   const known = catalog || loadCatalog(root);
-  const allowMagic = hits(15 * 60 * 1000, 8);
+  const allowMagic = hits(15 * 60 * 1000, lim.perEmail);
+  const allowIp = hits(15 * 60 * 1000, lim.perIp);
+  /* Entrar, pedir link e cadastrar contam juntos por IP, além do limite por e-mail. */
+  function ipBlocked(req, res) {
+    if (allowIp(req.ip || "local")) return false;
+    res.status(429).json({ message: "Muitas tentativas deste endereço. Espere um pouco." });
+    return true;
+  }
   app.set("trust proxy", 1);
   app.use((req, res, next) => {
     res.set("X-Content-Type-Options", "nosniff");
@@ -256,6 +268,7 @@ export function createApp({ db, root, devMagicLink = false, catalog, notify = no
         return res.status(400).json({ message: "Digite um e-mail válido." });
       }
       const ip = req.ip || "local";
+      if (ipBlocked(req, res)) return;
       if (!allowMagic(`${ip}|${email}`)) {
         return res.status(429).json({ message: "Muitas tentativas. Espere um pouco." });
       }
@@ -299,6 +312,7 @@ export function createApp({ db, root, devMagicLink = false, catalog, notify = no
     const password = String(req.body?.password || "");
     if (!EMAIL_OK.test(email) || !password) return res.status(400).json({ message: "Digite o e-mail e a senha." });
     const ip = req.ip || "local";
+    if (ipBlocked(req, res)) return;
     if (!allowMagic(`${ip}|senha|${email}`)) return res.status(429).json({ message: "Muitas tentativas. Espere um pouco." });
     const user = await dbx.findUserByEmail(db, email);
     if (!user || !checkPassword(password, user.password_hash)) {
@@ -321,6 +335,7 @@ export function createApp({ db, root, devMagicLink = false, catalog, notify = no
       return res.status(400).json({ message: "A senha precisa ter de 8 a 200 caracteres." });
     }
     const ip = req.ip || "local";
+    if (ipBlocked(req, res)) return;
     if (!allowMagic(`${ip}|cadastro|${email}`)) return res.status(429).json({ message: "Muitas tentativas. Espere um pouco." });
     const typed = String(req.body?.displayName || "").replace(/[^\p{L}\p{N} .-]/gu, "").trim().slice(0, 40);
     const raw = token();
@@ -735,7 +750,7 @@ export function createApp({ db, root, devMagicLink = false, catalog, notify = no
       ${slots ? `<ul>${slots}</ul>` : "<p>Ainda sem slots. O construtor entra numa próxima leva.</p>"}`));
   });
 
-  registerDesk(app, { db, root, currentUser, csrfOk, requireUser, notify });
+  registerDesk(app, { db, root, currentUser, csrfOk, requireUser, notify, limits: lim, hits });
 
   app.get("/", (req, res) => {
     res.sendFile(path.join(root, "wakfu-jornada.html"));

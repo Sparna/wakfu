@@ -87,6 +87,13 @@ const TABLES = [
     created_at TEXT NOT NULL,
     reviewed_at TEXT
   )`,
+  `CREATE TABLE IF NOT EXISTS uploads (
+    id TEXT PRIMARY KEY,
+    user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+    type TEXT NOT NULL,
+    bytes BYTEA NOT NULL,
+    created_at TEXT NOT NULL
+  )`,
   `CREATE TABLE IF NOT EXISTS edits (
     id TEXT PRIMARY KEY,
     author_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -386,21 +393,30 @@ async function readNotes(db, characterId) {
   return many(db, "SELECT quest_id AS id, body, noted_at AS at FROM notes WHERE character_id = ?", [characterId]);
 }
 
-async function writeMarks(db, characterId, marks) {
-  await run(db, "DELETE FROM marks WHERE character_id = ?", [characterId]);
-  for (const mark of marks) {
-    await run(db, "INSERT INTO marks (character_id, mark_id, done, marked_at) VALUES (?, ?, ?, ?)",
-      [characterId, mark.id, mark.done ? 1 : 0, mark.at || nowIso()]);
+/* Grava várias linhas numa consulta só. rows: arrays na ordem das colunas. */
+async function upsertRows(db, table, cols, key, rows) {
+  const sets = cols.filter((col) => !key.includes(col)).map((col) => `${col} = EXCLUDED.${col}`).join(", ");
+  for (let start = 0; start < rows.length; start += 1000) {
+    const params = [];
+    const values = rows.slice(start, start + 1000).map((row) => `(${row.map((value) => { params.push(value); return "?"; }).join(", ")})`);
+    await run(db, `INSERT INTO ${table} (${cols.join(", ")}) VALUES ${values.join(", ")}
+      ON CONFLICT (${key.join(", ")}) DO UPDATE SET ${sets}`, params);
   }
 }
 
-async function writeNotes(db, characterId, notes) {
-  await run(db, "DELETE FROM notes WHERE character_id = ?", [characterId]);
-  for (const note of notes) {
-    if (!note.body) continue;
-    await run(db, "INSERT INTO notes (character_id, quest_id, body, noted_at) VALUES (?, ?, ?, ?)",
-      [characterId, note.id, note.body, note.at || nowIso()]);
-  }
+function idsOf(list) {
+  return [...new Set(list.filter((item) => item && item.id).map((item) => String(item.id)))];
+}
+
+async function marksFor(db, characterId, ids) {
+  if (!ids.length) return [];
+  const rows = await many(db, "SELECT mark_id AS id, done, marked_at AS at FROM marks WHERE character_id = ? AND mark_id = ANY(?)", [characterId, ids]);
+  return rows.map((row) => ({ id: row.id, done: !!row.done, at: row.at }));
+}
+
+async function notesFor(db, characterId, ids) {
+  if (!ids.length) return [];
+  return many(db, "SELECT quest_id AS id, body, noted_at AS at FROM notes WHERE character_id = ? AND quest_id = ANY(?)", [characterId, ids]);
 }
 
 export async function readState(db, character) {
@@ -413,38 +429,57 @@ export async function readState(db, character) {
   };
 }
 
+/* Grava só o que chegou. A linha do personagem fica travada até o fim, então dois aparelhos
+   salvando juntos entram um depois do outro e nenhum apaga o que o outro gravou.
+   patch: a marca mais nova ganha. union: só acrescenta feitas. replace: troca tudo, se a revisão bater. */
 export async function saveProgress(db, character, body) {
   const mode = body.mode || "patch";
-  if (mode === "replace" && isStale(body.baseRevision, character.revision)) {
-    return { conflict: true, state: await readState(db, character) };
-  }
-  const currentMarks = await readMarks(db, character.id);
-  const currentNotes = await readNotes(db, character.id);
-  let marks = currentMarks;
-  let notes = currentNotes;
-  let level = character.level;
-  if (mode === "replace") {
-    marks = body.marks || [];
-    notes = body.notes || [];
-    level = clampLevel(body.level);
-  } else if (mode === "union") {
-    const incomingDone = {};
-    for (const mark of body.marks || []) if (mark.done) incomingDone[mark.id] = true;
-    marks = unionChecked(currentMarks, incomingDone, nowIso());
-    notes = mergeNotes(currentNotes, body.notes || []);
-    level = maxLevel(character.level, body.level);
-  } else {
-    marks = mergeMarks(currentMarks, body.marks || []);
-    notes = mergeNotes(currentNotes, body.notes || []);
-    if (body.level != null) level = clampLevel(body.level);
-  }
+  const incomingMarks = body.marks || [];
+  const incomingNotes = body.notes || [];
   const ts = nowIso();
-  await db.tx(async (tx) => {
-    await writeMarks(tx, character.id, marks);
-    await writeNotes(tx, character.id, notes);
+  const conflict = await db.tx(async (tx) => {
+    const locked = await one(tx, "SELECT revision, level FROM characters WHERE id = ? FOR UPDATE", [character.id]);
+    if (mode === "replace" && isStale(body.baseRevision, locked.revision)) return true;
+    let level = locked.level;
+    if (mode === "replace") {
+      await run(tx, "DELETE FROM marks WHERE character_id = ?", [character.id]);
+      await run(tx, "DELETE FROM notes WHERE character_id = ?", [character.id]);
+      await upsertRows(tx, "marks", ["character_id", "mark_id", "done", "marked_at"], ["character_id", "mark_id"],
+        mergeMarks([], incomingMarks).map((mark) => [character.id, mark.id, mark.done ? 1 : 0, mark.at || ts]));
+      await upsertRows(tx, "notes", ["character_id", "quest_id", "body", "noted_at"], ["character_id", "quest_id"],
+        mergeNotes([], incomingNotes).map((note) => [character.id, note.id, note.body, note.at || ts]));
+      level = clampLevel(body.level);
+    } else {
+      const markIds = idsOf(incomingMarks);
+      const current = await marksFor(tx, character.id, markIds);
+      let marks;
+      if (mode === "union") {
+        const incomingDone = {};
+        for (const mark of incomingMarks) if (mark.done) incomingDone[mark.id] = true;
+        const before = new Map(current.map((mark) => [mark.id, mark.done]));
+        marks = unionChecked(current, incomingDone, ts).filter((mark) => mark.done && !before.get(mark.id));
+        level = maxLevel(locked.level, body.level);
+      } else {
+        marks = mergeMarks(current, incomingMarks);
+        if (body.level != null) level = clampLevel(body.level);
+      }
+      await upsertRows(tx, "marks", ["character_id", "mark_id", "done", "marked_at"], ["character_id", "mark_id"],
+        marks.map((mark) => [character.id, mark.id, mark.done ? 1 : 0, mark.at || ts]));
+
+      const noteIds = idsOf(incomingNotes);
+      const currentNotes = await notesFor(tx, character.id, noteIds);
+      const kept = mergeNotes(currentNotes, incomingNotes);
+      const keptIds = new Set(kept.map((note) => note.id));
+      const gone = noteIds.filter((id) => !keptIds.has(id));
+      if (gone.length) await run(tx, "DELETE FROM notes WHERE character_id = ? AND quest_id = ANY(?)", [character.id, gone]);
+      await upsertRows(tx, "notes", ["character_id", "quest_id", "body", "noted_at"], ["character_id", "quest_id"],
+        kept.map((note) => [character.id, note.id, note.body, note.at || ts]));
+    }
     await run(tx, "UPDATE characters SET level = ?, revision = revision + 1, updated_at = ? WHERE id = ?", [level, ts, character.id]);
+    return false;
   });
-  return { conflict: false, state: await readState(db, await getCharacter(db, character.id)) };
+  const fresh = await getCharacter(db, character.id);
+  return { conflict, state: await readState(db, fresh) };
 }
 
 export async function listSets(db, userId) {
@@ -565,10 +600,12 @@ export async function createRoleRequest(db, row) {
 }
 
 export async function listRoleRequests(db, user) {
+  const base = `SELECT r.*, u.display_name AS user_name, u.email AS user_email
+    FROM role_requests r LEFT JOIN users u ON u.id = r.user_id`;
   if (user.role === "admin" || user.role === "editor_senior") {
-    return many(db, "SELECT * FROM role_requests ORDER BY created_at DESC");
+    return many(db, `${base} ORDER BY r.created_at DESC`);
   }
-  return many(db, "SELECT * FROM role_requests WHERE user_id = ? ORDER BY created_at DESC", [user.id]);
+  return many(db, `${base} WHERE r.user_id = ? ORDER BY r.created_at DESC`, [user.id]);
 }
 
 export async function getRoleRequest(db, id) {
@@ -596,15 +633,32 @@ export async function createEdit(db, row) {
   return getEdit(db, row.id);
 }
 
+const EDIT_COLS = "SELECT e.*, u.display_name AS author_name FROM edits e LEFT JOIN users u ON u.id = e.author_id";
+
 export async function getEdit(db, id) {
-  return one(db, "SELECT * FROM edits WHERE id = ?", [id]);
+  return one(db, `${EDIT_COLS} WHERE e.id = ?`, [id]);
 }
 
 export async function listEdits(db, user) {
   if (user.role === "admin" || user.role === "editor_senior") {
-    return many(db, "SELECT * FROM edits ORDER BY created_at DESC");
+    return many(db, `${EDIT_COLS} ORDER BY e.created_at DESC`);
   }
-  return many(db, "SELECT * FROM edits WHERE author_id = ? ORDER BY created_at DESC", [user.id]);
+  return many(db, `${EDIT_COLS} WHERE e.author_id = ? ORDER BY e.created_at DESC`, [user.id]);
+}
+
+export async function createUpload(db, row) {
+  await run(db, "INSERT INTO uploads (id, user_id, type, bytes, created_at) VALUES (?, ?, ?, ?, ?)",
+    [row.id, row.userId, row.type, row.bytes, nowIso()]);
+}
+
+export async function getUpload(db, id) {
+  return one(db, "SELECT type, bytes FROM uploads WHERE id = ?", [id]);
+}
+
+export async function uploadsExist(db, ids) {
+  if (!ids.length) return true;
+  const row = await one(db, "SELECT COUNT(*)::int AS n FROM uploads WHERE id = ANY(?)", [ids]);
+  return row.n === new Set(ids).size;
 }
 
 export async function reviewEdit(db, id, reviewerId, status, note) {

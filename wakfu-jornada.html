@@ -70,6 +70,7 @@ h1 .term,h2 .term,h3 .term,.mini .term,.qchip .term,.lead .term,.gl .term{border
 .brandmark span{font-family:var(--f-display);font-weight:600;font-size:1.05rem;white-space:nowrap}
 .where{flex:1;min-width:0;text-align:center;font-family:var(--f-display);font-weight:500;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tbtn{border:1px solid var(--line);background:var(--paper);border-radius:99px;height:36px;padding:0 12px;font-size:.88rem;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+a.tbtn{text-decoration:none;color:inherit;font-weight:600}
 .tbtn svg{width:18px;height:18px}
 .lvchip{font-family:var(--f-display);font-weight:600;background:var(--brand);color:var(--on-brand);border-color:transparent}
 .navbtn{border:0;background:var(--brand);color:var(--on-brand);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:0 0 44px}
@@ -120,7 +121,7 @@ h1 .term,h2 .term,h3 .term,.mini .term,.qchip .term,.lead .term,.gl .term{border
 .cover .logo svg{width:52px;height:52px;filter:drop-shadow(0 0 14px rgba(95,228,238,.5))}
 .cover h1{color:#fff;text-shadow:0 0 28px rgba(95,228,238,.45)}
 .cover .lead{color:#d8eee8;max-width:52ch}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:640px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:860px}
 .fact{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .fact strong{font-family:var(--f-display);font-size:1.7rem;font-weight:600;line-height:1.05;color:#fff}
 .fact span{font-size:.86rem;color:var(--img-mute)}
@@ -425,6 +426,24 @@ kbd{font-family:var(--f-display);font-size:.82em;border:1px solid currentColor;b
 .em-tx p{font-size:.9rem;color:var(--mute)}
 .em-tx p b{color:var(--ink);font-weight:700}
 .em input{width:22px;height:22px;accent-color:var(--ok);margin:4px 0 0}
+#conta{z-index:60}
+.senha-modal{position:fixed;inset:0;z-index:80;background:rgba(16,54,54,.45);display:grid;place-items:center;padding:16px}
+.senha-modal[hidden]{display:none}
+.senha-card{width:min(420px,100%);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.senha-card h2{font-size:1.25rem}
+.senha-card input{font:inherit;width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 10px}
+.senha-card .conta-row{justify-content:flex-end}
+#contaBtn{max-width:168px;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.gnav #contaBtn{margin:0 12px 12px;width:calc(100% - 24px);max-width:none;justify-content:center;flex:0 0 auto}
+.conta-body{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.conta-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.conta-card h3{font-size:1.15rem}
+.conta-row,.conta-grid{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.conta-card input,.conta-card select{font:inherit;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 10px}
+.conta-grid input{flex:1 1 140px;min-width:0}
+.note-box{display:flex;flex-direction:column;gap:6px;font-weight:800}
+.note-box textarea{font:inherit;font-weight:600;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:8px 10px;min-height:72px;resize:vertical}
+.sync-msg{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -438,6 +457,8 @@ kbd{font-family:var(--f-display);font-size:.82em;border:1px solid currentColor;b
   </button>
   <div class="where" id="where" aria-live="polite"></div>
   <button class="tbtn lvchip" type="button" id="lvChip" title="Mudar o seu nível"></button>
+  <a class="tbtn" href="/classes">Classes</a>
+  <a class="tbtn" href="/dungeons">DGs</a>
   <button class="tbtn" type="button" id="ovBtn" title="Todas as páginas (G)" aria-label="Todas as páginas"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="tx">Páginas</span></button>
   <button class="tbtn" type="button" id="fsBtn" title="Tela cheia (F)" aria-label="Tela cheia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="tbtn" type="button" id="themeBtn" title="Alternar tema (D)" aria-label="Alternar tema"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
@@ -446,6 +467,7 @@ kbd{font-family:var(--f-display);font-size:.82em;border:1px solid currentColor;b
 <main class="deck" id="deck" aria-roledescription="guia"></main>
 
 <footer class="botbar">
+  <button class="tbtn" type="button" id="contaBtn" title="Entrar para levar o progresso a outro aparelho">Entrar</button>
   <button class="navbtn" type="button" id="prevBtn" aria-label="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="prog" id="prog" role="tablist" aria-label="Progresso no guia"></div>
   <span class="count" id="count"></span>
@@ -468,6 +490,7 @@ kbd{font-family:var(--f-display);font-size:.82em;border:1px solid currentColor;b
   </div>
   <div class="dr-body">
     <label class="done-box"><input type="checkbox" id="drCheck"> Já fiz esta etapa</label>
+    <label class="note-box">Nota só sua<textarea id="drNote" maxlength="500" placeholder="Só você vê isto"></textarea></label>
     <dl id="drDl"></dl>
     <div id="drRw"></div>
     <div id="drLink"></div>
@@ -488,6 +511,19 @@ kbd{font-family:var(--f-display);font-size:.82em;border:1px solid currentColor;b
   <nav class="gnav-body" id="contentsNav" aria-label="Partes do guia"></nav>
   <p class="gnav-foot">A ordem segue os pré-requisitos das quests. ✓ feita · ● liberada no seu nível · ○ ainda não.</p>
 </aside>
+
+<div class="ov" id="conta" role="dialog" aria-modal="true" aria-labelledby="contaTitle" aria-hidden="true">
+  <div class="ov-head"><h2 id="contaTitle">Sua conta</h2><button class="tbtn" type="button" id="contaClose">Fechar <kbd>Esc</kbd></button></div>
+  <div class="conta-body" id="contaBody"></div>
+</div>
+
+<div class="senha-modal" id="senhaModal" hidden>
+  <div class="senha-card" role="dialog" aria-modal="true" aria-labelledby="senhaTitle">
+    <h2 id="senhaTitle">Trocar senha</h2>
+    <form id="passwordForm" class="conta-grid"></form>
+    <p class="small" id="passwordMsg"></p>
+  </div>
+</div>
 
 <script>
 /* =====================================================================
@@ -781,10 +817,21 @@ const TIPS = [
 
 /* ---------- Estado salvo ---------- */
 const KEY_DONE="wk-jornada-feitas", KEY_LV="wk-jornada-nivel", KEY_TH="wk-jornada-tema", KEY_SL="wk-jornada-slide";
+const KEY_AT="wk-jornada-quando", KEY_NOTES="wk-jornada-notas", KEY_NOTES_AT="wk-jornada-notas-quando";
 function load(k,def){ try{ const v=localStorage.getItem(k); return v==null?def:JSON.parse(v); }catch(e){ return def; } }
 function save(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 let done = load(KEY_DONE,{}); if(typeof done!=="object"||!done) done={};
 let level = Math.min(245, Math.max(1, parseInt(load(KEY_LV,1),10)||1));
+let markedAt = load(KEY_AT,{}); if(typeof markedAt!=="object"||!markedAt) markedAt={};
+let notes = load(KEY_NOTES,{}); if(typeof notes!=="object"||!notes) notes={};
+let notesAt = load(KEY_NOTES_AT,{}); if(typeof notesAt!=="object"||!notesAt) notesAt={};
+function setNote(id, val){
+  const text=String(val||"").slice(0,500);
+  if(text) notes[id]=text; else delete notes[id];
+  notesAt[id]=new Date().toISOString();
+  save(KEY_NOTES,notes); save(KEY_NOTES_AT,notesAt);
+  if(typeof contaAfterLocal==="function") contaAfterLocal();
+}
 
 /* ---------- Utilidades ---------- */
 const $ = s => document.querySelector(s);
@@ -1087,6 +1134,7 @@ const R = {
           <div class="fact"><strong>${level}</strong><span>seu nível agora</span></div>
           <div class="fact"><strong>${c.dm} / ${c.tm}</strong><span>da história feita</span><div class="bar"><i style="width:${100*c.dm/c.tm}%"></i></div></div>
           <div class="fact"><strong>${c.ds} / ${c.ts}</strong><span>secundárias feitas</span><div class="bar"><i style="width:${100*c.ds/c.ts}%"></i></div></div>
+          <div class="fact"><strong>${emHave()} / ${EMOTES.length}</strong><span>emotes do templo</span><div class="bar"><i style="width:${EMOTES.length?100*emHave()/EMOTES.length:0}%"></i></div></div>
         </div>
         <div class="cta"><button class="btn" type="button" data-go="1">Começar →</button><span class="small muted">Use <kbd>←</kbd> <kbd>→</kbd> para passar as páginas, ou o menu do guia (<kbd>M</kbd>) para pular direto a uma parte.</span></div>
       </div></div></div>`;
@@ -1106,8 +1154,9 @@ const R = {
           <div class="col"><h3>Logo à frente (até +20 níveis)</h3><ul class="mini" id="listNext"></ul></div>
           <div class="col"><h3>Para upar nesta faixa</h3><div id="xpTip" class="small"></div></div>
         </div>
+        <div id="stillBox"></div>
       </div>
-      <p class="small muted">Clique numa quest para ir à página dela. O nível fica salvo neste navegador e muda o mapa, o menu e as páginas seguintes.</p>
+      <p class="small muted">Clique numa quest para ir à página dela. O nível e as etapas ficam neste navegador. Com a conta, o personagem leva isso para outro aparelho. Tema, página aberta e menu ficam neste aparelho.</p>
     </div></div>`;
   },
   mapa(){
@@ -1146,6 +1195,7 @@ const R = {
           <dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${rich(v)}</dd>`).join("")}</dl>
           ${q.dica?`<div class="dica">${iconSvg("bulb","var(--ac)",26)}<div>${rich(q.dica)}</div></div>`:""}
           <label class="done-box"><input type="checkbox" data-ck="${q.id}" ${done[q.id]?"checked":""}> Já fiz esta etapa</label>
+          <label class="note-box">Nota só sua<textarea data-note="${q.id}" maxlength="500" placeholder="Só você vê isto">${esc(notes[q.id]||"")}</textarea></label>
           <div class="qlinks"><a href="${q.src}" target="_blank" rel="noopener">Abrir o guia desta etapa (${srcName(q.src)})</a>${q.extra==="emotes"?`<button type="button" class="linkbtn" data-go="${extraOf(q)}">Ver os ${EMOTES.length} emotes do templo</button>`:""}<button type="button" class="linkbtn" data-go="${IDX_MAPA}">Ver no mapa</button></div>
         </div>
       </div>
@@ -1389,6 +1439,24 @@ function drawNow(){
   $("#listNext").innerHTML = next.length ? cap(next,7) : `<li class="empty">Nada novo nos próximos 20 níveis.</li>`;
   const x = XP.find(t=>level<=t.to) || XP[XP.length-1];
   $("#xpTip").innerHTML = `<p>${rich(x.txt)}</p><p style="margin-top:8px"><a href="${x.url}" target="_blank" rel="noopener">Abrir o guia de XP do Method</a></p>`;
+  drawRewards();
+}
+function drawRewards(){
+  const box=$("#stillBox"); if(!box) return;
+  const map=new Map();
+  for(const q of Q){
+    if(done[q.id] || !RW[q.id]) continue;
+    for(const [id,qty] of RW[q.id].itens){
+      const it=ITENS[id]; if(!it || it.cat==="historia") continue;
+      const cur=map.get(String(id)) || {name:it.pt, qty:0};
+      cur.qty+=qty; map.set(String(id), cur);
+    }
+  }
+  const list=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name,"pt"));
+  const bel = typeof belHave==="function" ? `<p class="small muted">Passivas do Beléfone: ${belHave()} de ${BEL.reduce((n,l)=>n+l.q.length,0)}.</p>` : "";
+  if(!list.length){ box.innerHTML=`<h3>Itens das etapas que faltam</h3><p class="small muted">Nenhuma recompensa de item pendente.</p>${bel}`; return; }
+  const shown=list.slice(0,12);
+  box.innerHTML=`<h3>Itens que as etapas pendentes ainda entregam</h3><ul class="mini">${shown.map(x=>`<li>${esc(x.name)}${x.qty>1?` ×${x.qty}`:""}</li>`).join("")}</ul>${list.length>12?`<p class="small muted">e mais ${list.length-12} itens</p>`:""}${bel}`;
 }
 function drawGlossary(){
   if(!$("#glBody")) return;
@@ -1473,6 +1541,7 @@ function openContents(focusSearch){
     document.body.classList.add("nav-open");
   }
   syncNavBtn();
+  placeContaBtn();
   const active=$("#contentsNav [aria-current='page']");
   if(active) active.scrollIntoView({block:"nearest"});
   if(focusSearch===true) $("#navFind").focus();
@@ -1487,11 +1556,18 @@ function closeContents(){
     contentsLastFocus=null;
   }
   syncNavBtn();
+  placeContaBtn();
+}
+function placeContaBtn(){
+  const btn=$("#contaBtn"); if(!btn) return;
+  if(navShown()) $("#contentsDrawer").append(btn);
+  else $("#prevBtn").before(btn);
 }
 const toggleContents = () => navShown() ? closeContents() : openContents();
 if(navPref.collapsed) document.body.classList.add("nav-collapsed");
-wideMQ.addEventListener("change",()=>{ document.body.classList.remove("nav-open"); syncNavBtn(); });
+wideMQ.addEventListener("change",()=>{ document.body.classList.remove("nav-open"); syncNavBtn(); placeContaBtn(); });
 syncNavBtn();
+placeContaBtn();
 
 /* ---------- Ficha ---------- */
 let openId=null, lastFocus=null;
@@ -1503,6 +1579,7 @@ function fillDrawer(id){
   $("#drTitle").innerHTML=rich(q.pt);
   $("#drChips").innerHTML=typeChip(q)+unsureChip(q)+statusChip(q);
   $("#drCheck").checked=!!done[q.id];
+  const note=$("#drNote"); if(note){ note.dataset.note=id; note.value=notes[id]||""; }
   const rows=[["O que é",q.o],["Pré-requisito",q.req]]; if(!RW[q.id] && q.rec) rows.push(["Recompensas",q.rec]); if(q.dica) rows.push(["Dica",q.dica]);
   if(q.u) rows.push(["Atenção","O nível e os detalhes vieram de um resumo do catálogo do WakfuLabs. Confira no jogo antes de planejar em cima disso."]);
   $("#drDl").innerHTML=rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${rich(v)}</dd></div>`).join("");
@@ -1531,11 +1608,12 @@ function flashEmote(n){
 function openQuest(id){ const q=Q.find(x=>x.id===id); if(!q) return; if(!isStory(q)) openDrawer(id); else go(slideOf(id)); }
 
 /* ---------- Estado ---------- */
-function setDone(id,val){ if(val) done[id]=true; else delete done[id]; save(KEY_DONE,done); renderContents(); rerender(); if(openId) fillDrawer(openId); }
+function setDone(id,val){ if(val) done[id]=true; else delete done[id]; markedAt[id]=new Date().toISOString(); save(KEY_DONE,done); save(KEY_AT,markedAt); renderContents(); rerender(); if(openId) fillDrawer(openId); if(typeof contaAfterLocal==="function") contaAfterLocal(); }
 function setLevel(v){
   level=Math.min(245,Math.max(1,parseInt(v,10)||1)); save(KEY_LV,level);
   const r=$("#lvRange"), n=$("#lvNum"); if(r) r.value=level; if(n) n.value=level;
   renderContents(); drawNow(); updateChrome();
+  if(typeof contaAfterLocal==="function") contaAfterLocal();
 }
 
 /* ---------- Tema e tela cheia ---------- */
@@ -1588,6 +1666,9 @@ document.addEventListener("keydown",e=>{
   const t=e.target, tag=(t.tagName||"");
   const typing = (tag==="INPUT" && t.type!=="checkbox") || tag==="TEXTAREA" || tag==="SELECT";
   if(e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.key==="Escape" && typeof closeSenha==="function" && closeSenha()) return;
+  if(e.key==="Escape" && $("#conta") && $("#conta").classList.contains("on")){ if(typeof closeConta==="function") closeConta(); return; }
+  if($("#conta") && $("#conta").classList.contains("on")) return;
   if(e.key==="Escape"){
     if(t.id==="navFind" && t.value){ t.value=""; filterNav(); return; }
     if(navIsDrawerOpen()){ closeContents(); return; } if(openId){ closeDrawer(); return; } if($("#ov").classList.contains("on")){ closeOv(); return; }
@@ -1624,10 +1705,21 @@ deck.addEventListener("touchend",e=>{
 
 window.addEventListener("hashchange",()=>{ const n=parseInt(location.hash.slice(1),10); if(n>=1 && n<=S.length && n-1!==cur) go(n-1); });
 
+window.wk = {
+  get done(){return done}, set done(v){done=v},
+  get level(){return level}, set level(v){level=v},
+  get notes(){return notes}, set notes(v){notes=v},
+  get notesAt(){return notesAt}, set notesAt(v){notesAt=v},
+  get markedAt(){return markedAt}, set markedAt(v){markedAt=v},
+  save, esc, setNote,
+  refresh(){ renderContents(); if(cur>=0) rerender(); drawNow(); updateChrome(); if(openId) fillDrawer(openId); }
+};
+
 /* ---------- Início ---------- */
 applyTheme(load(KEY_TH,null));
 const fromHash=parseInt(location.hash.slice(1),10);
 go(fromHash>=1 && fromHash<=S.length ? fromHash-1 : Math.min(S.length-1, Math.max(0, parseInt(load(KEY_SL,0),10)||0)));
 </script>
+<script src="conta.js" defer></script>
 </body>
 </html>

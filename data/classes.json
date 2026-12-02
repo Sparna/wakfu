@@ -1,0 +1,194 @@
+[
+  {
+    "id": "iop",
+    "name": "Iop",
+    "elements": "Fogo e ar, corpo a corpo",
+    "summary": "Classe de dano colado no alvo. Abre caminho no meio da luta empurrando e fechando quem o grupo marcou.",
+    "mechanic": "Fica na casa ao lado do alvo. O papel é chegar, empurrar para a casa combinada e gastar o elemento do set.",
+    "position": "",
+    "combo": ""
+  },
+  {
+    "id": "cra",
+    "name": "Cra",
+    "elements": "Ar e fogo, à distância",
+    "summary": "Dano de longe. Segura uma linha ou um canto e pune quem entra na área que o grupo abriu.",
+    "mechanic": "Longe do corpo a corpo. Precisa de linha de visão e de uma casa de recuo.",
+    "position": "",
+    "combo": ""
+  },
+  {
+    "id": "feca",
+    "name": "Feca",
+    "elements": "Terra, fogo e água, com armadura e glifos",
+    "summary": "Protege o grupo e desenha o chão da luta. A armadura e o glifo decidem onde o dano inimigo para.",
+    "mechanic": "Fica no meio, entre quem bate de perto e quem cura. Qual armadura vale contra cada chefe entra pela oficina.",
+    "position": "",
+    "combo": ""
+  },
+  {
+    "id": "sacrier",
+    "name": "Sacrier",
+    "elements": "Corpo a corpo",
+    "summary": "Briga colado no alvo. Quanto mais apanha, mais perigoso fica.",
+    "mechanic": "Segura quem o grupo marcou. O detalhe de como a vida vira dano entra na parte de mecânica, skill a skill.",
+    "position": "",
+    "combo": ""
+  },
+  {
+    "id": "eniripsa",
+    "name": "Eniripsa",
+    "elements": "Água e fogo, cura e marcas",
+    "summary": "Sustenta a luta. Cura, marca alvo e devolve o grupo para a casa certa quando o chefe espalha.",
+    "mechanic": "Fica atrás da linha, com visão de quem está sem vida e de quem está marcado.",
+    "position": "",
+    "combo": ""
+  },
+  {
+    "id": "sadida",
+    "name": "Sadida",
+    "elements": "Bonecas e zona",
+    "summary": "Enche o chão de bonecas e muda o terreno. O dano vem do que ele plantou, não só do corpo.",
+    "mechanic": "Fica um pouco atrás da linha da frente, com visão das casas onde as bonecas nascem.",
+    "position": "",
+    "combo": ""
+  },
+  {
+    "id": "osamodas",
+    "name": "Osamodas",
+    "elements": "Invocação",
+    "summary": "Chama criaturas para lutar com ele. O grupo ganha corpos extras no tabuleiro.",
+    "mechanic": "Precisa de casas livres para as invocações e de visão delas. O nome e o papel de cada criatura entram skill a skill.",
+    "position": "",
+    "combo": ""
+  },
+  {
+    "id": "ecaflip",
+    "name": "Ecaflip",
+    "elements": "Sorte",
+    "summary": "Aposta o turno. Dano, cura e crítica sobem e descem conforme a sorte da luta.",
+    "mechanic": "Alcança o alvo marcado e guarda uma casa para se reposicionar se a jogada sair ruim.",
+    "position": "",
+    "combo": ""
+  },
+  {
+    "id": "enutrof",
+    "name": "Enutrof",
+    "elements": "Tesouro e controle",
+    "summary": "Recolhe, empurra e atrapalha. Tira recurso do inimigo e abre caminho para quem bate.",
+    "mechanic": "Fica na borda da luta, com linha para jogar o alvo na casa combinada.",
+    "position": "",
+    "combo": ""
+  },
+  {
+    "id": "sram",
+    "name": "Sram",
+    "elements": "Furtividade",
+    "summary": "Some do mapa e volta no alvo. O perigo é não saber em qual casa ele está.",
+    "mechanic": "Fica fora da visão até o momento de entrar, e precisa de uma casa de saída.",
+    "position": "",
+    "combo": ""
+  },
+  {
+    "id": "xelor",
+    "name": "Xelor",
+    "elements": "Tempo e teleporte",
+    "summary": "Mexe no relógio da luta. Teleporta e altera quando alguém joga.",
+    "mechanic": "Precisa alcançar aliado e inimigo, com uma casa livre dos dois lados do teleporte. O que cada feitiço faz no turno entra skill a skill.",
+    "position": "",
+    "combo": ""
+  },
+  {
+    "id": "pandawa",
+    "name": "Pandawa",
+    "elements": "Corpo a corpo e carregamento",
+    "summary": "Carrega gente e empurra. Serve para tirar um aliado da casa errada ou jogar um inimigo na certa.",
+    "mechanic": "Fica no meio, com uma casa livre para soltar quem está no ombro.",
+    "position": "",
+    "combo": ""
+  },
+  {
+    "id": "roublard",
+    "name": "Roublard",
+    "elements": "Bombas",
+    "summary": "Planta bombas e detona de longe. O chão vira a arma.",
+    "mechanic": "Fica afastado, com visão da casa da bomba e um caminho para não estar colado na explosão.",
+    "position": "",
+    "combo": ""
+  },
+  {
+    "id": "zobal",
+    "name": "Zobal",
+    "elements": "Máscaras",
+    "summary": "Troca de máscara e o papel na luta muda. A máscara ativa é o que o grupo precisa saber.",
+    "mechanic": "A posição depende da máscara. O efeito de cada uma entra skill a skill.",
+    "position": "",
+    "combo": ""
+  },
+  {
+    "id": "steamer",
+    "name": "Steamer",
+    "elements": "Torretas",
+    "summary": "Coloca máquinas no chão e atira a partir delas. A casa da torreta vale tanto quanto a do personagem.",
+    "mechanic": "Fica atrás ou ao lado, com casas livres para as torretas e linha até o alvo.",
+    "position": "",
+    "combo": ""
+  },
+  {
+    "id": "eliotrope",
+    "name": "Eliotrope",
+    "elements": "Portais",
+    "summary": "Abre portais. Quem entra por um sai pelo outro, e o feitiço também pode atravessar.",
+    "mechanic": "Os dois portais ligam a casa do grupo à casa do alvo. O custo e o limite de cada portal entram skill a skill.",
+    "position": "",
+    "combo": ""
+  },
+  {
+    "id": "huppermage",
+    "name": "Huppermage",
+    "elements": "Runas, os quatro elementos",
+    "summary": "Marca runas elementais no chão e combina os elementos.",
+    "mechanic": "Fica no meio do alcance, com casas para as runas e visão do alvo marcado. A ordem das runas entra skill a skill.",
+    "position": "",
+    "combo": ""
+  },
+  {
+    "id": "ouginak",
+    "name": "Ouginak",
+    "elements": "Corpo a corpo, rastreio",
+    "summary": "Caça de perto. Marca a presa e fica nela até o fim da troca.",
+    "mechanic": "Colado no alvo, com uma casa para entrar. Como a presa é marcada entra skill a skill.",
+    "position": "",
+    "combo": ""
+  },
+  {
+    "id": "belefone",
+    "name": "Beléfone",
+    "elements": "Seis linhagens, uma ativa por vez",
+    "summary": "Classe da versão 1.94. As passivas vêm de quests: 6 linhagens, 3 quests cada, nos níveis 65, 125 e 185.",
+    "mechanic": "A linhagem ativa muda o papel na luta. O canto e a Belaura são o centro: custam vida e alteram o grupo ou o alvo. Uma passiva liberada pode ser usada com qualquer linhagem ativa.",
+    "passivesNote": "A quest de cada uma, a zona e o teleporte estão na jornada, na página Classe Beléfone.",
+    "passives": [
+      {"line": "Esmeralda", "name": "Sopro de Aerafal", "text": "Depois de ativar a Belaura, os feitiços de ar ganham alcance, mas causam menos dano."},
+      {"line": "Esmeralda", "name": "Murmúrio", "text": "Perde esquiva, mas ganha PM sempre que causa dano de ar."},
+      {"line": "Esmeralda", "name": "Canto Esmeralda", "text": "Os alvos da Belaura ganham PM. Ativar a Belaura custa 10% dos PV atuais."},
+      {"line": "Turquesa", "name": "Vocalizações", "text": "A Drosera empurra o alvo 1 casa."},
+      {"line": "Turquesa", "name": "Talasso", "text": "O dano de água marca o alvo. Quando a marca enche, ela cura o Beléfone. Em troca, os feitiços de água perdem alcance."},
+      {"line": "Turquesa", "name": "Canto Turquesa", "text": "Os alvos da Belaura causam menos dano. Ativar a Belaura custa 10% dos PV atuais."},
+      {"line": "Púrpura", "name": "Sopro de Ignemikhal", "text": "Ao terminar um teleporte, o Beléfone empurra 1 casa quem estiver colado nele."},
+      {"line": "Púrpura", "name": "Inflamação", "text": "O dano de fogo marca o alvo. Quando a marca enche, o Beléfone ganha Cargas Dragontinas. Em troca, o alcance dos feitiços de fogo deixa de ser modificável."},
+      {"line": "Púrpura", "name": "Canto Púrpura", "text": "Os alvos da Belaura ganham bônus de dano. Ativar a Belaura custa 10% dos PV atuais."},
+      {"line": "Ocre", "name": "Égide da Fonte", "text": "Troca o bloqueio por armadura: quanto mais combatentes colados no fim do turno, mais armadura."},
+      {"line": "Ocre", "name": "Arkose", "text": "O dano de terra vira os alvos de frente para o Beléfone."},
+      {"line": "Ocre", "name": "Canto Ocre", "text": "Os alvos da Belaura perdem PM. Ativar a Belaura custa 10% dos PV atuais."},
+      {"line": "Marfim", "name": "Luz da União", "text": "Ativar a Belaura puxa os combatentes para perto do Beléfone."},
+      {"line": "Marfim", "name": "Nascensão Luminosa", "text": "No fim do turno, as Cargas Dragontinas são gastas para dobrar a recuperação de PW."},
+      {"line": "Marfim", "name": "Canto Marfim", "text": "Os alvos da Belaura ganham PW. Ativar a Belaura custa 10% dos PV atuais."},
+      {"line": "Ébano", "name": "Metamorfose Obscura", "text": "Ganha bônus de cura, e a Drosera passa a curar em vez de causar dano."},
+      {"line": "Ébano", "name": "Âncora das Trevas", "text": "A Drosera estabiliza o alvo que estiver colado no Beléfone."},
+      {"line": "Ébano", "name": "Canto Ébano", "text": "Os alvos da Belaura perdem Parada. Ativar a Belaura custa 10% dos PV atuais."}
+    ],
+    "position": "",
+    "combo": ""
+  }
+]

@@ -444,6 +444,7 @@ kbd{font-family:var(--f-display);font-size:.82em;border:1px solid currentColor;b
 .note-box{display:flex;flex-direction:column;gap:6px;font-weight:800}
 .note-box textarea{font:inherit;font-weight:600;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:8px 10px;min-height:72px;resize:vertical}
 .sync-msg{color:var(--mute)}
+body:not(.srv) .srv-only{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #contaBtn{gap:8px}
 .conta-ava{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:0 0 24px}
@@ -474,8 +475,8 @@ kbd{font-family:var(--f-display);font-size:.82em;border:1px solid currentColor;b
   </button>
   <div class="where" id="where" aria-live="polite"></div>
   <button class="tbtn lvchip" type="button" id="lvChip" title="Mudar o seu nível"></button>
-  <a class="tbtn" href="/classes">Classes</a>
-  <a class="tbtn" href="/dungeons">DGs</a>
+  <a class="tbtn srv-only" href="/classes">Classes</a>
+  <a class="tbtn srv-only" href="/dungeons">DGs</a>
   <button class="tbtn" type="button" id="ovBtn" title="Todas as páginas (G)" aria-label="Todas as páginas"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="tx">Páginas</span></button>
   <button class="tbtn" type="button" id="fsBtn" title="Tela cheia (F)" aria-label="Tela cheia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="tbtn" type="button" id="themeBtn" title="Alternar tema (D)" aria-label="Alternar tema"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
@@ -484,7 +485,7 @@ kbd{font-family:var(--f-display);font-size:.82em;border:1px solid currentColor;b
 <main class="deck" id="deck" aria-roledescription="guia"></main>
 
 <footer class="botbar">
-  <button class="tbtn" type="button" id="contaBtn" title="Entrar para levar o progresso a outro aparelho">Entrar</button>
+  <button class="tbtn srv-only" type="button" id="contaBtn" title="Entrar para levar o progresso a outro aparelho">Entrar</button>
   <button class="navbtn" type="button" id="prevBtn" aria-label="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="prog" id="prog" role="tablist" aria-label="Progresso no guia"></div>
   <span class="count" id="count"></span>
@@ -847,7 +848,7 @@ function setNote(id, val){
   if(text) notes[id]=text; else delete notes[id];
   notesAt[id]=new Date().toISOString();
   save(KEY_NOTES,notes); save(KEY_NOTES_AT,notesAt);
-  if(typeof contaAfterLocal==="function") contaAfterLocal();
+  if(typeof contaAfterLocal==="function") contaAfterLocal("note",id);
 }
 
 /* ---------- Utilidades ---------- */
@@ -1625,12 +1626,12 @@ function flashEmote(n){
 function openQuest(id){ const q=Q.find(x=>x.id===id); if(!q) return; if(!isStory(q)) openDrawer(id); else go(slideOf(id)); }
 
 /* ---------- Estado ---------- */
-function setDone(id,val){ if(val) done[id]=true; else delete done[id]; markedAt[id]=new Date().toISOString(); save(KEY_DONE,done); save(KEY_AT,markedAt); renderContents(); rerender(); if(openId) fillDrawer(openId); if(typeof contaAfterLocal==="function") contaAfterLocal(); }
+function setDone(id,val){ if(val) done[id]=true; else delete done[id]; markedAt[id]=new Date().toISOString(); save(KEY_DONE,done); save(KEY_AT,markedAt); renderContents(); rerender(); if(openId) fillDrawer(openId); if(typeof contaAfterLocal==="function") contaAfterLocal("mark",id); }
 function setLevel(v){
   level=Math.min(245,Math.max(1,parseInt(v,10)||1)); save(KEY_LV,level);
   const r=$("#lvRange"), n=$("#lvNum"); if(r) r.value=level; if(n) n.value=level;
   renderContents(); drawNow(); updateChrome();
-  if(typeof contaAfterLocal==="function") contaAfterLocal();
+  if(typeof contaAfterLocal==="function") contaAfterLocal("level");
 }
 
 /* ---------- Tema e tela cheia ---------- */

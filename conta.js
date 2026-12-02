@@ -50,18 +50,24 @@
     return data;
   }
 
+  const GOOD_ID = /^[a-zA-Z0-9_-]{1,80}$/;
+
+  function markOf(id) {
+    return { id, done: !!wk.done[id], at: wk.markedAt[id] || new Date().toISOString() };
+  }
+
+  function noteOf(id) {
+    return { id, body: wk.notes[id] || "", at: wk.notesAt[id] || new Date().toISOString() };
+  }
+
   function localMarks() {
     const ids = new Set([...Object.keys(wk.done || {}), ...Object.keys(wk.markedAt || {})]);
-    return [...ids].filter((id) => /^[a-zA-Z0-9_-]{1,80}$/.test(id)).map((id) => ({
-      id, done: !!wk.done[id], at: wk.markedAt[id] || new Date().toISOString()
-    }));
+    return [...ids].filter((id) => GOOD_ID.test(id)).map(markOf);
   }
 
   function localNotes() {
     const ids = new Set([...Object.keys(wk.notes || {}), ...Object.keys(wk.notesAt || {})]);
-    return [...ids].filter((id) => /^[a-zA-Z0-9_-]{1,80}$/.test(id)).map((id) => ({
-      id, body: wk.notes[id] || "", at: wk.notesAt[id] || new Date().toISOString()
-    }));
+    return [...ids].filter((id) => GOOD_ID.test(id)).map(noteOf);
   }
 
   function sameProgress(state) {
@@ -205,11 +211,20 @@
     if (line) line.textContent = statusText();
   }
 
-  window.contaAfterLocal = function () {
+  /* Manda só o que mudou: uma marca, uma anotação ou o nível. Sem argumento, manda tudo. */
+  window.contaAfterLocal = function (kind, id) {
     if (applying || !session || !activeId) return;
-    pendingLevel = true;
-    for (const mark of localMarks()) pendingMarks.set(mark.id, mark);
-    for (const note of localNotes()) pendingNotes.set(note.id, note);
+    if (kind === "mark" && GOOD_ID.test(id)) {
+      pendingMarks.set(id, markOf(id));
+    } else if (kind === "note" && GOOD_ID.test(id)) {
+      pendingNotes.set(id, noteOf(id));
+    } else if (kind === "level") {
+      pendingLevel = true;
+    } else {
+      pendingLevel = true;
+      for (const mark of localMarks()) pendingMarks.set(mark.id, mark);
+      for (const note of localNotes()) pendingNotes.set(note.id, note);
+    }
     schedule();
   };
 
@@ -776,7 +791,22 @@
 
   window.addEventListener("pagehide", () => { flush({ keepalive: true }); });
 
+  /* Os botões de conta e as páginas do servidor só aparecem quando há servidor.
+     Aberto do arquivo ou de um site estático, o guia fica só com o progresso local. */
+  async function serverUp() {
+    try {
+      const res = await fetch("/api/health", { credentials: "same-origin" });
+      if (!res.ok) return false;
+      const data = await res.json();
+      return !!(data && data.ok);
+    } catch (e) {
+      return false;
+    }
+  }
+
   async function boot() {
+    if (!await serverUp()) return;
+    document.body.classList.add("srv");
     paintButton();
     try {
       await reloadMe();

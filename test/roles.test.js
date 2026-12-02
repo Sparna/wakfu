@@ -20,7 +20,9 @@ function jarFrom(res, jar) {
   }
 }
 
-async function withApp(fn) {
+const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(32, 1)]);
+
+async function withApp(fn, { limits } = {}) {
   const db = await openDatabase(process.env.DATABASE_URL, { schema: "t_" + crypto.randomBytes(4).toString("hex"), max: 2 });
   const notices = [];
   const app = createApp({
@@ -28,7 +30,8 @@ async function withApp(fn) {
     root,
     devMagicLink: true,
     catalog: { version: "test", items: new Set(["2869"]) },
-    notify: (message) => { notices.push(message); return { delivered: false }; }
+    notify: (message) => { notices.push(message); return { delivered: false }; },
+    limits
   });
   const server = await new Promise((resolve) => {
     const listening = app.listen(0, "127.0.0.1", () => resolve(listening));
@@ -70,6 +73,24 @@ async function withApp(fn) {
     assert.equal(verified.status, 302);
     return call("GET", "/api/me");
   }
+  /* Sobe uma imagem como a oficina faz: bytes crus, com o tipo no cabeçalho. */
+  async function upload(bytes = PNG, type = "image/png") {
+    const jar = jars.get(active);
+    const res = await fetch(base + "/api/uploads", {
+      method: "POST",
+      headers: {
+        cookie: [...jar].map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join("; "),
+        "content-type": type,
+        "x-csrf": jar.get("wk_csrf") || ""
+      },
+      body: bytes
+    });
+    return { status: res.status, data: await res.json().catch(() => null) };
+  }
+  async function raw(url) {
+    const res = await fetch(base + url);
+    return { status: res.status, type: res.headers.get("content-type"), csp: res.headers.get("content-security-policy"), bytes: Buffer.from(await res.arrayBuffer()) };
+  }
   /* Ninguém vira admin sozinho: o teste promove direto no banco. */
   async function admin(email) {
     const me = await enter(email);
@@ -77,7 +98,7 @@ async function withApp(fn) {
     return call("GET", "/api/me");
   }
   try {
-    await fn({ call, use, enter, admin, notices });
+    await fn({ call, use, enter, admin, notices, upload, raw, db });
   } finally {
     await new Promise((resolve) => server.close(resolve));
     await db.close();
@@ -162,9 +183,12 @@ test("edição de júnior só aparece depois da aprovação", async () => {
 });
 
 test("imagens e vídeos da edição saem na ordem enviada", async () => {
-  await withApp(async ({ call, use, enter, admin }) => {
+  await withApp(async ({ call, use, admin, upload }) => {
     use("ada");
     await admin("ada@exemplo.com");
+    const linha = await upload();
+    const canto = await upload();
+    assert.equal(linha.status, 201);
     const edit = await call("POST", "/api/edits", {
       kind: "class_text",
       targetId: "cra",
@@ -172,9 +196,9 @@ test("imagens e vídeos da edição saem na ordem enviada", async () => {
       body: {
         summary: "Segura a linha.",
         media: [
-          { type: "image", url: "https://exemplo.com/linha.png", title: "Linha" },
+          { type: "image", url: linha.data.url, title: "Linha" },
           { type: "video", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", title: "Primeiro vídeo" },
-          { type: "image", url: "https://exemplo.com/canto.png", title: "Canto" },
+          { type: "image", url: canto.data.url, title: "Canto" },
           { type: "video", url: "https://youtu.be/dQw4w9WgXcQ", title: "Segundo vídeo" }
         ]
       }
@@ -265,4 +289,91 @@ test("usuário não envia edição", async () => {
     });
     assert.equal(edit.status, 403);
   });
+});
+
+
+test("imagem só entra se foi enviada ao próprio site", async () => {
+  await withApp(async ({ call, use, enter, admin, upload, raw }) => {
+    use("bia");
+    await enter("bia@exemplo.com");
+    assert.equal((await upload()).status, 403, "usuário comum não sobe imagem");
+
+    use("ada");
+    await admin("ada@exemplo.com");
+    assert.equal((await upload(Buffer.from("<svg onload=alert(1)></svg>  "), "image/svg+xml")).status, 400);
+    const sent = await upload();
+    assert.equal(sent.status, 201);
+    assert.match(sent.data.url, /^\/media\/[0-9a-f-]{36}$/);
+    const file = await raw(sent.data.url);
+    assert.equal(file.status, 200);
+    assert.equal(file.type, "image/png");
+    assert.equal(file.csp, "default-src 'none'");
+    assert.equal((await raw("/media/00000000-0000-0000-0000-000000000000")).status, 404);
+
+    const outside = await call("POST", "/api/edits", {
+      kind: "class_text", targetId: "cra", title: "Link de fora",
+      body: { summary: "x", media: [{ type: "image", url: "https://exemplo.com/a.png", title: "A" }] }
+    });
+    assert.equal(outside.status, 400);
+    const missing = await call("POST", "/api/edits", {
+      kind: "class_text", targetId: "cra", title: "Sumiu",
+      body: { summary: "x", media: [{ type: "image", url: "/media/00000000-0000-0000-0000-000000000000", title: "A" }] }
+    });
+    assert.equal(missing.status, 400);
+  });
+});
+
+test("quem revisa vê autor e conteúdo; quem pediu perfil aparece com nome", async () => {
+  await withApp(async ({ call, use, enter, admin, upload }) => {
+    use("bia");
+    await enter("bia@exemplo.com");
+    await call("PATCH", "/api/me", { displayName: "Bia Cra" });
+    await call("POST", "/api/me/editor-junior");
+    await call("POST", "/api/role-requests", { role: "videomaker", message: "tenho canal" });
+    const shot = await upload();
+    const edit = await call("POST", "/api/edits", {
+      kind: "class_text", targetId: "cra", title: "Cra parado",
+      body: { summary: "Fica longe.", media: [{ type: "image", url: shot.data.url, title: "Distância" }] }
+    });
+    assert.equal(edit.data.status, "pending");
+
+    use("ada");
+    await admin("ada@exemplo.com");
+    const queue = await call("GET", "/api/edits");
+    const seen = queue.data.edits.find((item) => item.id === edit.data.id);
+    assert.equal(seen.authorName, "Bia Cra");
+    assert.equal(seen.body.summary, "Fica longe.");
+    assert.equal(seen.body.media[0].url, shot.data.url);
+    const requests = await call("GET", "/api/role-requests");
+    const asked = requests.data.requests.find((item) => item.role === "videomaker");
+    assert.equal(asked.userName, "Bia Cra");
+    assert.equal(asked.userEmail, "bia@exemplo.com");
+
+    const reviewed = await call("POST", "/api/edits/" + edit.data.id + "/review", { decision: "reject", note: "Falta a fonte." });
+    assert.equal(reviewed.status, 200);
+    use("bia");
+    const mine = await call("GET", "/api/edits");
+    assert.equal(mine.data.edits[0].reviewNote, "Falta a fonte.");
+  });
+});
+
+test("limites: tentativas por IP, edições e imagens por hora", async () => {
+  await withApp(async ({ call, use, enter, upload }) => {
+    use("bia");
+    await enter("bia@exemplo.com");
+    await call("POST", "/api/me/editor-junior");
+    const first = await call("POST", "/api/edits", { kind: "class_text", targetId: "cra", title: "1", body: { summary: "um" } });
+    assert.equal(first.status, 201);
+    const second = await call("POST", "/api/edits", { kind: "class_text", targetId: "cra", title: "2", body: { summary: "dois" } });
+    assert.equal(second.status, 429);
+    assert.equal((await upload()).status, 201);
+    assert.equal((await upload()).status, 429);
+
+    use("anon");
+    await call("GET", "/api/health");
+    /* bia já gastou uma tentativa do IP ao entrar; a segunda passa, a terceira para. */
+    assert.equal((await call("POST", "/api/auth/login", { email: "x@exemplo.com", password: "errada-1234" })).status, 401);
+    assert.equal((await call("POST", "/api/auth/login", { email: "x@exemplo.com", password: "errada-1234" })).status, 429);
+    assert.equal((await call("POST", "/api/auth/magic-link", { email: "y@exemplo.com" })).status, 429);
+  }, { limits: { perIp: 2, editsPerHour: 1, uploadsPerHour: 1 } });
 });

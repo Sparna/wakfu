@@ -1,10 +1,13 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import express from "express";
 import * as dbx from "./db.js";
+import { MEDIA_URL, imageType } from "./images.js";
 import { ROLES, canApproveEdits, canGrant, canSubmit, publishesImmediately, roleLabel } from "./roles.js";
 
 const VIDEO_HOSTS = new Set(["youtube.com", "youtu.be", "m.youtube.com", "twitch.tv"]);
+const UPLOAD_MAX = 1024 * 1024;
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[char]));
@@ -75,15 +78,17 @@ function cleanMedia(list) {
   for (const item of list) {
     const type = item?.type === "video" ? "video" : item?.type === "image" ? "image" : "";
     const url = String(item?.url || "").trim();
-    if (!type || !url.startsWith("https://") || url.length > 500) {
-      return { error: "Cada imagem precisa de um link https. Cada vídeo precisa de um link https de YouTube ou Twitch." };
+    if (!type) return { error: "Cada item precisa ser imagem ou vídeo." };
+    /* Imagem só a enviada pela oficina: nada de link de outro site. */
+    if (type === "image" && !MEDIA_URL.test(url)) {
+      return { error: "Envie a imagem pelo botão da oficina. Links de imagem de outros sites não entram." };
     }
-    let host = "";
-    try { host = new URL(url).hostname.replace(/^www\./, ""); } catch {
-      return { error: "Um dos links de imagem ou vídeo não abre." };
-    }
-    if (type === "video" && !VIDEO_HOSTS.has(host)) {
-      return { error: "O vídeo precisa ser um link https de YouTube ou Twitch." };
+    if (type === "video") {
+      let host = "";
+      try { host = new URL(url).hostname.replace(/^www\./, ""); } catch { host = ""; }
+      if (!url.startsWith("https://") || url.length > 500 || !VIDEO_HOSTS.has(host)) {
+        return { error: "O vídeo precisa ser um link https de YouTube ou Twitch." };
+      }
     }
     const title = String(item?.title || "").trim().slice(0, 80) || (type === "video" ? "Vídeo" : "Imagem");
     items.push({ type, url, title, note: String(item?.note || "").trim().slice(0, 500) });
@@ -129,6 +134,15 @@ function layout(title, body) {
   .shot{margin:12px 0} .shot img{max-width:100%;height:auto;border-radius:12px;display:block}
   .media-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
   .media-row input{flex:1 1 180px}
+  .media-row .pick input{position:absolute;opacity:0;width:1px;height:1px}
+  .media-row .pick span{display:inline-block;border:1px dashed #1d8279;border-radius:10px;padding:4px 10px;cursor:pointer;color:#1d8279;font-weight:700}
+  .media-thumb{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #d8cdaa}
+  .review{border:1px solid #d8cdaa;border-radius:12px;padding:10px 12px;margin:10px 0;background:#fff}
+  .review h4{margin:0 0 2px;font-size:1.05rem} .review p{margin:4px 0}
+  .review .field{margin:8px 0} .review .field>span{font-size:.85rem}
+  .media-view{padding-left:1.2rem} .media-view li{margin:6px 0}
+  .media-view img{display:block;max-width:240px;max-height:160px;border-radius:8px;border:1px solid #d8cdaa}
+  .decide{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px} .decide input{flex:1 1 220px}
 </style></head><body>
 <header>
   <a href="/">Jornada</a>
@@ -144,6 +158,7 @@ function publicEdit(row) {
   return {
     id: row.id,
     authorId: row.author_id,
+    authorName: row.author_name || "",
     kind: row.kind,
     targetId: row.target_id,
     title: row.title,
@@ -154,8 +169,10 @@ function publicEdit(row) {
   };
 }
 
-export function registerDesk(app, { db, root, currentUser, csrfOk, requireUser, notify = async () => ({ delivered: false }) }) {
+export function registerDesk(app, { db, root, currentUser, csrfOk, requireUser, notify = async () => ({ delivered: false }), limits, hits }) {
   const library = loadLibrary(root);
+  const allowEdit = hits(60 * 60 * 1000, limits.editsPerHour);
+  const allowUpload = hits(60 * 60 * 1000, limits.uploadsPerHour);
 
   function targetOf(kind, id) {
     if (kind === "class_text" || (kind === "video" && library.classes.some((item) => item.id === id))) {
@@ -198,7 +215,8 @@ export function registerDesk(app, { db, root, currentUser, csrfOk, requireUser, 
     if (!user) return;
     res.json({
       requests: (await dbx.listRoleRequests(db, user)).map((row) => ({
-        id: row.id, userId: row.user_id, role: row.requested_role, roleLabel: roleLabel(row.requested_role),
+        id: row.id, userId: row.user_id, userName: row.user_name || "", userEmail: canApproveEdits(user.role) ? row.user_email || "" : "",
+        role: row.requested_role, roleLabel: roleLabel(row.requested_role),
         message: row.message, status: row.status, reviewNote: row.review_note, createdAt: row.created_at
       }))
     });
@@ -258,6 +276,13 @@ export function registerDesk(app, { db, root, currentUser, csrfOk, requireUser, 
     if (!canSubmit(user.role, kind) && !(user.role === "videomaker" && mediaOnly)) {
       return res.status(403).json({ message: "Seu perfil não envia esse tipo de edição." });
     }
+    const images = (body.media || []).filter((item) => item.type === "image").map((item) => item.url.match(MEDIA_URL)[1]);
+    if (!await dbx.uploadsExist(db, images)) {
+      return res.status(400).json({ message: "Uma das imagens não foi encontrada. Envie de novo pelo botão da oficina." });
+    }
+    if (user.role !== "admin" && !allowEdit(user.id)) {
+      return res.status(429).json({ message: "Muitas edições seguidas. Espere um pouco antes de enviar outra." });
+    }
     const live = publishesImmediately(user.role);
     const edit = await dbx.createEdit(db, {
       id: crypto.randomUUID(),
@@ -292,6 +317,31 @@ export function registerDesk(app, { db, root, currentUser, csrfOk, requireUser, 
     if (!decision) return res.status(400).json({ message: "A decisão é aprovar ou recusar." });
     const saved = await dbx.reviewEdit(db, edit.id, user.id, decision, String(req.body?.note || "").slice(0, 300));
     res.json(publicEdit(saved));
+  });
+
+  /* Imagens das edições ficam no próprio site. Qualquer perfil que edita pode enviar. */
+  app.post("/api/uploads", express.raw({ type: () => true, limit: UPLOAD_MAX }), async (req, res) => {
+    if (!csrfOk(req, res)) return;
+    const user = await requireUser(req, res);
+    if (!user) return;
+    if (!user.role || user.role === "usuario") return res.status(403).json({ message: "Só quem edita envia imagens." });
+    const type = imageType(req.body);
+    if (!type) return res.status(400).json({ message: "A imagem precisa ser PNG, JPEG ou WebP." });
+    if (user.role !== "admin" && !allowUpload(user.id)) {
+      return res.status(429).json({ message: "Muitas imagens seguidas. Espere um pouco." });
+    }
+    const id = crypto.randomUUID();
+    await dbx.createUpload(db, { id, userId: user.id, type, bytes: req.body });
+    res.status(201).json({ id, url: `/media/${id}` });
+  });
+
+  app.get("/media/:id", async (req, res) => {
+    const match = `/media/${req.params.id}`.match(MEDIA_URL);
+    const file = match ? await dbx.getUpload(db, match[1]) : null;
+    if (!file) return res.status(404).type("text").send("Imagem não encontrada.");
+    res.set("Cache-Control", "public, max-age=31536000, immutable");
+    res.set("Content-Security-Policy", "default-src 'none'");
+    res.type(file.type).send(file.bytes);
   });
 
   app.get("/classes", (req, res) => {
@@ -374,7 +424,7 @@ export function registerDesk(app, { db, root, currentUser, csrfOk, requireUser, 
             <button type="button" id="addImage">Adicionar imagem</button>
             <button type="button" id="addVideo">Adicionar vídeo</button>
           </p>
-          <p class="muted">Pode ter várias imagens e vários vídeos. A ordem da lista é a ordem na ficha.</p>
+          <p class="muted">Pode ter várias imagens e vários vídeos. A imagem sobe do seu computador para o site; o vídeo é um link do YouTube ou da Twitch. A ordem da lista é a ordem na ficha.</p>
           <p><button type="submit">Enviar</button></p>
         </form>
         <p id="editMsg"></p>

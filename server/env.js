@@ -15,3 +15,8 @@ export function loadEnv(file) {
     if (process.env[key] === undefined) process.env[key] = value;
   }
 }
+
+/** O link de entrada só aparece na resposta (e na tela) se DEV_MAGIC_LINK=1, e nunca em produção. */
+export function devMagicLinkAllowed(env = process.env) {
+  return env.DEV_MAGIC_LINK === "1" && env.NODE_ENV !== "production";
+}

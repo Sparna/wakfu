@@ -102,6 +102,13 @@ const TABLES = [
   )`
 ];
 
+/* Colunas novas em bancos que já existem. Cada linha precisa poder rodar de novo sem erro. */
+const MIGRATIONS = [
+  "ALTER TABLE magic_links ADD COLUMN IF NOT EXISTS purpose TEXT NOT NULL DEFAULT 'login'",
+  "ALTER TABLE magic_links ADD COLUMN IF NOT EXISTS password_hash TEXT",
+  "ALTER TABLE magic_links ADD COLUMN IF NOT EXISTS display_name TEXT"
+];
+
 function toPg(text) {
   let n = 0;
   return text.replace(/\?/g, () => `$${++n}`);
@@ -176,36 +183,35 @@ export async function openDatabase(connectionString, options = {}) {
     }
   };
   for (const statement of TABLES) await db.query(statement);
-  const admins = await one(db, "SELECT COUNT(*)::int AS n FROM users WHERE role = 'admin'");
-  if (admins.n === 0) {
-    const first = await one(db, "SELECT id FROM users ORDER BY created_at LIMIT 1");
-    if (first) await run(db, "UPDATE users SET role = 'admin' WHERE id = ?", [first.id]);
-  }
+  for (const statement of MIGRATIONS) await db.query(statement);
   return db;
 }
 
-export async function createMagicLink(db, email, tokenHash, expiresAt) {
-  await run(db, "INSERT INTO magic_links (token_hash, email, expires_at, created_at) VALUES (?, ?, ?, ?)",
-    [tokenHash, email, expiresAt, nowIso()]);
+/** purpose "login" entra numa conta (e cria, se não existir); "register" cria a conta com a senha do cadastro. */
+export async function createMagicLink(db, email, tokenHash, expiresAt, extra = {}) {
+  await run(db, `INSERT INTO magic_links (token_hash, email, expires_at, created_at, purpose, password_hash, display_name)
+    VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [tokenHash, email, expiresAt, nowIso(), extra.purpose || "login", extra.passwordHash || null, extra.displayName || null]);
 }
 
+/** Marca o link como usado e devolve os dados dele, numa consulta só: o mesmo link nunca vale duas vezes. */
 export async function takeMagicLink(db, tokenHash) {
-  const row = await one(db, "SELECT email, expires_at, used_at FROM magic_links WHERE token_hash = ?", [tokenHash]);
-  if (!row || row.used_at) return null;
-  if (row.expires_at <= nowIso()) return null;
-  await run(db, "UPDATE magic_links SET used_at = ? WHERE token_hash = ?", [nowIso(), tokenHash]);
-  return row.email;
+  const ts = nowIso();
+  return one(db, `UPDATE magic_links SET used_at = ?
+    WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?
+    RETURNING email, purpose, password_hash, display_name`, [ts, tokenHash, ts]);
 }
 
 export async function findUserByEmail(db, email) {
   return one(db, "SELECT * FROM users WHERE email = ?", [String(email).toLowerCase()]);
 }
 
+/** Só chame depois que a pessoa provou ser dona do e-mail (link de entrada ou de confirmação do cadastro).
+    Por isso um e-mail de ADMIN_EMAILS pode entrar como admin aqui. Nenhuma outra regra dá admin. */
 export async function createUser(db, user) {
   const listed = String(process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map((item) => item.trim()).filter(Boolean);
-  const admins = await one(db, "SELECT COUNT(*)::int AS n FROM users WHERE role = 'admin'");
   const email = String(user.email).toLowerCase();
-  const role = listed.includes(email) || admins.n === 0 ? "admin" : "usuario";
+  const role = listed.includes(email) ? "admin" : "usuario";
   await run(db, `INSERT INTO users (id, email, display_name, public_profile, role, password_hash, created_at)
     VALUES (?, ?, ?, 0, ?, ?, ?)`,
     [user.id, email, user.displayName, role, user.passwordHash || null, nowIso()]);
@@ -231,6 +237,11 @@ export async function ensureAdmin(db, account) {
 export async function setPassword(db, userId, passwordHash) {
   await run(db, "UPDATE users SET password_hash = ? WHERE id = ?", [passwordHash, userId]);
   return getUser(db, userId);
+}
+
+export async function countAdmins(db) {
+  const row = await one(db, "SELECT COUNT(*)::int AS n FROM users WHERE role = 'admin'");
+  return row.n;
 }
 
 export async function setRole(db, userId, role) {

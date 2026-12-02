@@ -37,6 +37,14 @@ export async function sendMagicLink({ to, url }) {
   });
 }
 
+export async function sendConfirmLink({ to, url }) {
+  return deliver({
+    to,
+    subject: "Confirme o seu e-mail na Jornada no Wakfu",
+    text: `Abra este link para ativar a sua conta. Ele vale por 20 minutos e só funciona uma vez.\n\n${url}\n\nSe não foi você que pediu, ignore este e-mail: nenhuma conta é criada sem este link.\n`
+  });
+}
+
 export async function notifyAdmin({ subject, text }) {
   const to = adminAddress();
   if (!to) {

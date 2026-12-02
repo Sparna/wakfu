@@ -1,6 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadEnv } from "./env.js";
+import { devMagicLinkAllowed, loadEnv } from "./env.js";
 import { ensureAdmin, openDatabase } from "./db.js";
 import { createApp } from "./http.js";
 import { hashPassword } from "./password.js";
@@ -21,8 +21,11 @@ if (adminEmail && process.env.ADMIN_PASSWORD) {
 const app = createApp({
   db,
   root,
-  devMagicLink: process.env.NODE_ENV !== "production"
+  devMagicLink: devMagicLinkAllowed()
 });
+if (process.env.DEV_MAGIC_LINK === "1" && process.env.NODE_ENV === "production") {
+  console.warn("DEV_MAGIC_LINK=1 foi ignorado: em produção o link de entrada só vai por e-mail.");
+}
 const port = Number(process.env.PORT || 4173);
 app.listen(port, "127.0.0.1", () => {
   console.log(`Jornada no Wakfu em http://127.0.0.1:${port}`);

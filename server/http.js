@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import express from "express";
 import * as dbx from "./db.js";
-import { notifyAdmin, sendMagicLink } from "./mail.js";
+import { notifyAdmin, sendConfirmLink, sendMagicLink } from "./mail.js";
 import { checkPassword, hashPassword } from "./password.js";
 import { roleLabel } from "./roles.js";
 import { registerDesk } from "./desk.js";
@@ -260,12 +260,20 @@ export function createApp({ db, root, devMagicLink = false, catalog, notify = no
 
   app.get("/api/auth/verify", async (req, res) => {
     const raw = String(req.query.token || "");
-    const email = raw ? await dbx.takeMagicLink(db, hash(raw)) : null;
-    if (!email) return res.status(400).type("html").send(page("Link vencido", "<p>Peça outro link na página do guia.</p>"));
+    const link = raw ? await dbx.takeMagicLink(db, hash(raw)) : null;
+    if (!link) return res.status(400).type("html").send(page("Link vencido", "<p>Peça outro link na página do guia.</p>"));
+    const email = link.email;
     let user = await dbx.findUserByEmail(db, email);
     if (!user) {
       const local = email.split("@")[0].replace(/[^\p{L}\p{N} ]/gu, "").trim().slice(0, 40);
-      user = await dbx.createUser(db, { id: crypto.randomUUID(), email, displayName: local || "Jogador" });
+      user = await dbx.createUser(db, {
+        id: crypto.randomUUID(),
+        email,
+        displayName: link.display_name || local || "Jogador",
+        passwordHash: link.purpose === "register" ? link.password_hash : null
+      });
+    } else if (link.purpose === "register" && link.password_hash && !user.password_hash) {
+      user = await dbx.setPassword(db, user.id, link.password_hash);
     }
     const rawSession = token();
     await dbx.createSession(db, user.id, hash(rawSession), new Date(Date.now() + 30 * DAY * 1000).toISOString());
@@ -290,6 +298,8 @@ export function createApp({ db, root, devMagicLink = false, catalog, notify = no
     res.json(await mePayload(user));
   });
 
+  /* O cadastro só vira conta quando a pessoa abre o link enviado ao e-mail. A resposta é a mesma
+     para e-mail novo e para e-mail que já tem conta, para não revelar quem está cadastrado. */
   app.post("/api/auth/register", async (req, res) => {
     if (!csrfOk(req, res)) return;
     const email = String(req.body?.email || "").trim().toLowerCase();
@@ -300,21 +310,24 @@ export function createApp({ db, root, devMagicLink = false, catalog, notify = no
     }
     const ip = req.ip || "local";
     if (!allowMagic(`${ip}|cadastro|${email}`)) return res.status(429).json({ message: "Muitas tentativas. Espere um pouco." });
-    if (await dbx.findUserByEmail(db, email)) {
-      return res.status(409).json({ message: "Já existe uma conta com esse e-mail. Entre com a senha." });
-    }
     const typed = String(req.body?.displayName || "").replace(/[^\p{L}\p{N} .-]/gu, "").trim().slice(0, 40);
-    const local = email.split("@")[0].replace(/[^\p{L}\p{N} .-]/gu, "").trim().slice(0, 40);
-    const user = await dbx.createUser(db, {
-      id: crypto.randomUUID(),
-      email,
-      displayName: typed || local || "Jogador",
-      passwordHash: hashPassword(password)
-    });
-    const rawSession = token();
-    await dbx.createSession(db, user.id, hash(rawSession), new Date(Date.now() + 30 * DAY * 1000).toISOString());
-    startSession(res, req, rawSession);
-    res.status(201).json(await mePayload(user));
+    const raw = token();
+    const expires = new Date(Date.now() + 20 * 60 * 1000).toISOString();
+    const url = `${req.protocol}://${req.get("host")}/api/auth/verify?token=${encodeURIComponent(raw)}`;
+    if (await dbx.findUserByEmail(db, email)) {
+      await dbx.createMagicLink(db, email, hash(raw), expires, { purpose: "login" });
+      await sendMagicLink({ to: email, url });
+    } else {
+      await dbx.createMagicLink(db, email, hash(raw), expires, {
+        purpose: "register",
+        passwordHash: hashPassword(password),
+        displayName: typed
+      });
+      await sendConfirmLink({ to: email, url });
+    }
+    const body = { ok: true, message: "Enviamos um link para o seu e-mail. Abra o link em até 20 minutos para ativar a conta." };
+    if (devMagicLink) body.devLink = url;
+    res.status(202).json(body);
   });
 
   app.get("/cadastro", async (req, res) => {
@@ -326,6 +339,7 @@ export function createApp({ db, root, devMagicLink = false, catalog, notify = no
     }
     res.type("html").send(page("Criar conta", `
       <p>A conta entra como usuário. O guia continua disponível e o progresso passa a ficar na conta. Editor júnior se pede depois, em Meu personagem.</p>
+      <p>Depois de enviar, abra o link que chega no seu e-mail para ativar a conta.</p>
       <form id="cadastro" style="display:flex;flex-direction:column;gap:10px;max-width:360px">
         <label>Nome<br><input id="nome" required maxlength="40" autocomplete="nickname" style="width:100%;padding:8px;margin-top:4px"></label>
         <label>E-mail<br><input id="email" type="email" required maxlength="200" autocomplete="username" style="width:100%;padding:8px;margin-top:4px"></label>
@@ -348,7 +362,7 @@ export function createApp({ db, root, devMagicLink = false, catalog, notify = no
             msg.textContent = "A senha e a repetição não são iguais.";
             return;
           }
-          msg.textContent = "Criando…";
+          msg.textContent = "Enviando…";
           const res = await fetch("/api/auth/register", {
             method: "POST",
             credentials: "same-origin",
@@ -361,7 +375,13 @@ export function createApp({ db, root, devMagicLink = false, catalog, notify = no
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) { msg.textContent = data.message || "Não consegui criar a conta."; return; }
-          location.href = "/?entrou=1";
+          msg.textContent = data.message;
+          if (data.devLink) {
+            const link = document.createElement("a");
+            link.href = data.devLink;
+            link.textContent = "Abrir o link deste computador";
+            msg.append(" ", link);
+          }
         });
       </script>`));
   });
@@ -428,6 +448,9 @@ export function createApp({ db, root, devMagicLink = false, catalog, notify = no
     const user = await requireUser(req, res);
     if (!user) return;
     if (req.body?.confirm !== "APAGAR") return res.status(400).json({ message: "Escreva APAGAR para confirmar." });
+    if (user.role === "admin" && await dbx.countAdmins(db) <= 1) {
+      return res.status(400).json({ message: "Você é o único admin. Passe o perfil de admin para outra pessoa antes de apagar a conta." });
+    }
     await dbx.deleteUser(db, user.id);
     res.append("Set-Cookie", cookie("wk_session", "", { maxAge: 0, httpOnly: true, secure: secure(req) }));
     res.json({ ok: true });

@@ -4,7 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { createApp } from "../server/http.js";
-import { openDatabase } from "../server/db.js";
+import { openDatabase, setRole } from "../server/db.js";
 import { loadEnv } from "../server/env.js";
 import { canGrant } from "../server/roles.js";
 
@@ -70,8 +70,14 @@ async function withApp(fn) {
     assert.equal(verified.status, 302);
     return call("GET", "/api/me");
   }
+  /* Ninguém vira admin sozinho: o teste promove direto no banco. */
+  async function admin(email) {
+    const me = await enter(email);
+    await setRole(db, me.data.user.id, "admin");
+    return call("GET", "/api/me");
+  }
   try {
-    await fn({ call, use, enter, notices });
+    await fn({ call, use, enter, admin, notices });
   } finally {
     await new Promise((resolve) => server.close(resolve));
     await db.close();
@@ -98,13 +104,18 @@ test("cadastro entra como usuário e editor júnior entra na hora", async () => 
     const created = await call("POST", "/api/auth/register", {
       email: "bia@exemplo.com", password: "senha-bia-1", displayName: "Bia"
     });
-    assert.equal(created.status, 201);
-    assert.equal(created.data.user.role, "usuario");
-    assert.equal(created.data.user.displayName, "Bia");
+    assert.equal(created.status, 202);
+    assert.equal((await call("GET", "/api/me")).status, 401);
+    const token = new URL(created.data.devLink).searchParams.get("token");
+    assert.equal((await call("GET", "/api/auth/verify?token=" + encodeURIComponent(token))).status, 302);
+    const bia = await call("GET", "/api/me");
+    assert.equal(bia.data.user.role, "usuario");
+    assert.equal(bia.data.user.displayName, "Bia");
+    assert.equal(bia.data.user.hasPassword, true);
     const again = await call("POST", "/api/auth/register", {
       email: "bia@exemplo.com", password: "senha-bia-1", displayName: "Bia"
     });
-    assert.equal(again.status, 409);
+    assert.equal(again.status, 202);
     const junior = await call("POST", "/api/me/editor-junior");
     assert.equal(junior.status, 200);
     assert.equal(junior.data.user.role, "editor_junior");
@@ -116,9 +127,9 @@ test("cadastro entra como usuário e editor júnior entra na hora", async () => 
 });
 
 test("edição de júnior só aparece depois da aprovação", async () => {
-  await withApp(async ({ call, use, enter, notices }) => {
+  await withApp(async ({ call, use, enter, admin, notices }) => {
     use("ada");
-    const ada = await enter("ada@exemplo.com");
+    const ada = await admin("ada@exemplo.com");
     assert.equal(ada.data.user.role, "admin");
 
     use("bia");
@@ -151,9 +162,9 @@ test("edição de júnior só aparece depois da aprovação", async () => {
 });
 
 test("imagens e vídeos da edição saem na ordem enviada", async () => {
-  await withApp(async ({ call, use, enter }) => {
+  await withApp(async ({ call, use, enter, admin }) => {
     use("ada");
-    await enter("ada@exemplo.com");
+    await admin("ada@exemplo.com");
     const edit = await call("POST", "/api/edits", {
       kind: "class_text",
       targetId: "cra",
@@ -183,9 +194,9 @@ test("imagens e vídeos da edição saem na ordem enviada", async () => {
 });
 
 test("sênior não aprova pedido de admin e admin aprova", async () => {
-  await withApp(async ({ call, use, enter }) => {
+  await withApp(async ({ call, use, enter, admin }) => {
     use("ada");
-    await enter("ada@exemplo.com");
+    await admin("ada@exemplo.com");
     use("bia");
     await enter("bia@exemplo.com");
     const seniorAsk = await call("POST", "/api/role-requests", {
@@ -211,9 +222,9 @@ test("sênior não aprova pedido de admin e admin aprova", async () => {
 });
 
 test("vídeo do VideoMaker fica oculto até a aprovação", async () => {
-  await withApp(async ({ call, use, enter }) => {
+  await withApp(async ({ call, use, enter, admin }) => {
     use("ada");
-    await enter("ada@exemplo.com");
+    await admin("ada@exemplo.com");
     use("bia");
     await enter("bia@exemplo.com");
     const asked = await call("POST", "/api/role-requests", {

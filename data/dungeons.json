@@ -1,0 +1,46 @@
+[
+  {
+    "id": "torre-astrub",
+    "name": "Torre de Astrub",
+    "level": 35,
+    "zone": "Astrub",
+    "boss": "Chefe do topo",
+    "bossSure": false,
+    "why": "Na jornada, a Torre fecha o prólogo no nível 35 e libera o Refúgio-Cercado.",
+    "approach": "É a masmorra da cidade mercenária. Faça as salas na ordem da torre, no mesmo período do prólogo.",
+    "bossNote": "O nome do chefe e o padrão da luta do topo ainda precisam ser confirmados no jogo. Um editor júnior pode propor o texto. Ele só aparece aqui depois que um editor sênior ou um admin aprovar."
+  },
+  {
+    "id": "harebourg",
+    "name": "Conde Harebourg",
+    "level": 102,
+    "zone": "Ilha Sberg, Frigost",
+    "boss": "Conde Harebourg",
+    "bossSure": true,
+    "why": "O arco abre no fim da história da Sberg. Sem ele, a Eliocalipse não abre.",
+    "approach": "Feche a quest principal da ilha e siga o arco de 11 quests. O nível de entrada no guia é 102.",
+    "bossNote": "O chefe é o próprio conde, luta de gelo no fechamento do arco. A ordem do grupo importa. Os feitiços e as fases mudam de patch: o padrão jogável entra pela oficina, não como texto fixo desta página."
+  },
+  {
+    "id": "ogrest",
+    "name": "Ogrest",
+    "level": 200,
+    "zone": "Monte Zinit",
+    "boss": "Ogrest",
+    "bossSure": true,
+    "why": "É o capítulo 4 do Monte Zinit, no nível 200, o chefe da história do fim de jogo.",
+    "approach": "As partes anteriores do Zinit abrem em faixas. Não dá para chegar neste capítulo pulando a parte 3.",
+    "bossNote": "Ogrest é o chefe equivalente deste capítulo. O roteiro da luta (invocações, zonas da arena, o que cada papel faz) fica em aberto até uma edição aprovada ou um vídeo do VideoMaker."
+  },
+  {
+    "id": "brumas",
+    "name": "Masmorras da Ilha das Brumas",
+    "level": 231,
+    "zone": "Ilha das Brumas",
+    "boss": "Um chefe por território",
+    "bossSure": false,
+    "why": "A ilha da versão 1.86. Seis territórios, cada um com uma masmorra. A quest principal tem 7 etapas, no 231.",
+    "approach": "A primeira quest da ilha abre as quests de cinco zonas. A sexta etapa abre a do Dofus Ébano. Cada território tem a sua masmorra e o seu chefe.",
+    "bossNote": "Ainda não há, nesta página, o nome e o padrão de cada chefe. O completador cresce por edição: uma proposta por território, com o chefe equivalente e o que o grupo precisa fazer."
+  }
+]

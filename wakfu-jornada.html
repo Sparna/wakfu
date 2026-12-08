@@ -70,6 +70,7 @@ h1 .term,h2 .term,h3 .term,.mini .term,.qchip .term,.lead .term,.gl .term{border
 .brandmark span{font-family:var(--f-display);font-weight:600;font-size:1.05rem;white-space:nowrap}
 .where{flex:1;min-width:0;text-align:center;font-family:var(--f-display);font-weight:500;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tbtn{border:1px solid var(--line);background:var(--paper);border-radius:99px;height:36px;padding:0 12px;font-size:.88rem;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+a.tbtn{text-decoration:none;color:inherit;font-weight:600}
 .tbtn svg{width:18px;height:18px}
 .lvchip{font-family:var(--f-display);font-weight:600;background:var(--brand);color:var(--on-brand);border-color:transparent}
 .navbtn{border:0;background:var(--brand);color:var(--on-brand);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:0 0 44px}
@@ -120,7 +121,7 @@ h1 .term,h2 .term,h3 .term,.mini .term,.qchip .term,.lead .term,.gl .term{border
 .cover .logo svg{width:52px;height:52px;filter:drop-shadow(0 0 14px rgba(95,228,238,.5))}
 .cover h1{color:#fff;text-shadow:0 0 28px rgba(95,228,238,.45)}
 .cover .lead{color:#d8eee8;max-width:52ch}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:640px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:860px}
 .fact{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .fact strong{font-family:var(--f-display);font-size:1.7rem;font-weight:600;line-height:1.05;color:#fff}
 .fact span{font-size:.86rem;color:var(--img-mute)}
@@ -269,6 +270,21 @@ kbd{font-family:var(--f-display);font-size:.82em;border:1px solid currentColor;b
 .dr-nav button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 12px;font-size:.9rem}
 @media (max-width:640px){ .drawer{top:auto;bottom:0;height:86%;width:100%;border-left:0;border-top:4px solid var(--frame);border-radius:18px 18px 0 0;transform:translateY(105%)} }
 
+/* Aviso da primeira visita: convite para contribuir */
+.invite{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:60;width:min(380px,calc(100% - 32px));background:var(--paper);color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--brand);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;animation:invIn .3s ease}
+.invite h2{font-family:var(--f-display);font-size:1.22rem;line-height:1.2;text-wrap:balance;padding-right:34px;margin:0}
+.invite p{margin:0;color:var(--mute);font-size:.94rem;line-height:1.45}
+.invite .close{position:absolute;top:10px;right:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;width:32px;height:32px;font-size:1.05rem;line-height:1}
+.invite .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.invite .acts a,.invite .acts button{display:inline-flex;align-items:center;gap:6px;border-radius:99px;height:36px;padding:0 14px;font-size:.9rem;text-decoration:none;font-weight:600}
+.invite .go{background:var(--brand);color:var(--on-brand);border:1px solid var(--brand)}
+.invite .alt{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.invite .later{background:none;border:0;color:var(--mute);padding:0 6px;font-weight:500}
+.invite svg{width:17px;height:17px;flex:none}
+@keyframes invIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){ .invite{animation:none} }
+@media (max-width:640px){ .invite{left:16px;right:16px;width:auto;bottom:max(16px,env(safe-area-inset-bottom,0px))} }
+
 /* Menu lateral do guia: fixo em telas largas, gaveta no celular */
 :root{--sbw:308px}
 .slide{container-type:inline-size}
@@ -369,6 +385,40 @@ kbd{font-family:var(--f-display);font-size:.82em;border:1px solid currentColor;b
 
 /* Emotes do Templo de Oktapodas */
 .em-sum{display:flex;flex-wrap:wrap;gap:8px}
+/* Classe Beléfone */
+.bel-head{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:24px;align-items:end}
+@media (max-width:900px){ .bel-head{grid-template-columns:1fr} }
+.bel-sum ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.bel-sum li{display:grid;grid-template-columns:12px auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:.94rem}
+.bel-sum li .muted{font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bel-dot{width:12px;height:12px;border-radius:50%;background:var(--lc)}
+.bel-pips{display:flex;gap:4px}
+.bel-pips i{width:9px;height:9px;border-radius:50%;border:2px solid var(--lc);display:block}
+.bel-pips i.on{background:var(--lc)}
+.bel-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
+.bel-box{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.bel-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.bel-step{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}
+.bel-step h3{font-size:1rem}
+.bel-step p{font-size:.94rem;margin-top:2px}
+.bel-n{width:30px;height:30px;border-radius:50%;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-family:var(--f-display);font-weight:600}
+.bel-fig{margin:8px 0 0}
+.bel-fig svg{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.bel-pas .bel-fig{margin-left:28px}
+.bel-maps{margin-top:auto;color:var(--mute)}
+.bel-map{display:inline-block;margin-top:4px;font-size:.88rem;font-weight:700}
+.bel-pas .bel-map{margin-left:28px}
+.bel-scroll{overflow-x:auto}
+.bel-tab{width:100%;min-width:560px;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.bel-tab th,.bel-tab td{text-align:left;padding:8px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.bel-tab th{font-family:var(--f-display);font-weight:500;font-size:.8rem;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);background:var(--soft)}
+.bel-tab td:first-child{border-left:5px solid var(--lc)}
+.bel-tab td:first-child small{display:block;color:var(--mute);font-size:.8rem}
+.bel-card{border-top-color:var(--lc)}
+.bel-pas{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.bel-pas label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;cursor:pointer;font-size:.94rem}
+.bel-pas input{margin-top:4px}
+.bel-pas li.have b{text-decoration:line-through;opacity:.7}
 .em-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
 @container (max-width:900px){ .em-grid{grid-template-columns:1fr} }
 .em-map{margin:0;border:3px solid var(--frame);border-radius:18px;overflow:hidden;background:#06222b;position:sticky;top:0}
@@ -391,6 +441,42 @@ kbd{font-family:var(--f-display);font-size:.82em;border:1px solid currentColor;b
 .em-tx p{font-size:.9rem;color:var(--mute)}
 .em-tx p b{color:var(--ink);font-weight:700}
 .em input{width:22px;height:22px;accent-color:var(--ok);margin:4px 0 0}
+#conta{z-index:60}
+.senha-modal{position:fixed;inset:0;z-index:80;background:rgba(16,54,54,.45);display:grid;place-items:center;padding:16px}
+.senha-modal[hidden]{display:none}
+.senha-card{width:min(420px,100%);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.senha-card h2{font-size:1.25rem}
+.senha-card input{font:inherit;width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 10px}
+.senha-card .conta-row{justify-content:flex-end}
+#contaBtn{max-width:168px;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.gnav #contaBtn{margin:0 12px 12px;width:calc(100% - 24px);max-width:none;justify-content:center;flex:0 0 auto}
+.conta-body{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.conta-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.conta-card h3{font-size:1.15rem}
+.conta-row,.conta-grid{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.conta-card input,.conta-card select{font:inherit;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 10px}
+.conta-grid input{flex:1 1 140px;min-width:0}
+.note-box{display:flex;flex-direction:column;gap:6px;font-weight:800}
+.note-box textarea{font:inherit;font-weight:600;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:8px 10px;min-height:72px;resize:vertical}
+.sync-msg{color:var(--mute)}
+body:not(.srv) .srv-only{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#contaBtn{gap:8px}
+.conta-ava{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:0 0 24px}
+.conta-ava.ini,.char-ava.ini{display:grid;place-items:center;background:var(--brand);color:var(--on-brand);font-family:var(--f-display);font-weight:600}
+.conta-ava.ini{font-size:.8rem}
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.char-card{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.char-card.main{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.char-top{display:flex;gap:12px;align-items:center}
+.char-photo{position:relative;cursor:pointer;flex:0 0 64px}
+.char-ava{width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;border:2px solid var(--line)}
+.char-ava.ini{font-size:1.6rem}
+.char-cam{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:var(--paper);border:1px solid var(--line);display:grid;place-items:center;font-size:.8rem}
+.char-photo:focus-within .char-ava,.char-photo:hover .char-ava{border-color:var(--brand)}
+.char-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.char-tx b{font-size:1.05rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.char-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
 </style>
 </head>
 <body>
@@ -404,6 +490,8 @@ kbd{font-family:var(--f-display);font-size:.82em;border:1px solid currentColor;b
   </button>
   <div class="where" id="where" aria-live="polite"></div>
   <button class="tbtn lvchip" type="button" id="lvChip" title="Mudar o seu nível"></button>
+  <a class="tbtn srv-only" href="/classes">Classes</a>
+  <a class="tbtn srv-only" href="/dungeons">DGs</a>
   <button class="tbtn" type="button" id="ovBtn" title="Todas as páginas (G)" aria-label="Todas as páginas"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="tx">Páginas</span></button>
   <button class="tbtn" type="button" id="fsBtn" title="Tela cheia (F)" aria-label="Tela cheia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="tbtn" type="button" id="themeBtn" title="Alternar tema (D)" aria-label="Alternar tema"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
@@ -412,6 +500,7 @@ kbd{font-family:var(--f-display);font-size:.82em;border:1px solid currentColor;b
 <main class="deck" id="deck" aria-roledescription="guia"></main>
 
 <footer class="botbar">
+  <button class="tbtn srv-only" type="button" id="contaBtn" title="Entrar para levar o progresso a outro aparelho">Entrar</button>
   <button class="navbtn" type="button" id="prevBtn" aria-label="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="prog" id="prog" role="tablist" aria-label="Progresso no guia"></div>
   <span class="count" id="count"></span>
@@ -434,12 +523,24 @@ kbd{font-family:var(--f-display);font-size:.82em;border:1px solid currentColor;b
   </div>
   <div class="dr-body">
     <label class="done-box"><input type="checkbox" id="drCheck"> Já fiz esta etapa</label>
+    <label class="note-box">Nota só sua<textarea id="drNote" maxlength="500" placeholder="Só você vê isto"></textarea></label>
     <dl id="drDl"></dl>
     <div id="drRw"></div>
     <div id="drLink"></div>
     <div class="dr-nav"><button type="button" id="drPrev">← Anterior</button><button type="button" id="drNext">Próxima →</button></div>
   </div>
 </aside>
+
+<section class="invite" id="invite" role="dialog" aria-labelledby="invTitle" hidden>
+  <button class="close" id="invClose" type="button" aria-label="Fechar o aviso">×</button>
+  <h2 id="invTitle">Quer ajudar a alimentar e evoluir o projeto?</h2>
+  <p>O guia é aberto no GitHub. Faça um fork, corrija ou acrescente o que quiser e mande um pull request: cada contribuição é revisada antes de entrar.</p>
+  <div class="acts">
+    <a class="go" href="https://github.com/Sparna/wakfu/fork" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7M12 12v5"/></svg>Fazer um fork</a>
+    <a class="alt" href="https://github.com/Sparna/wakfu/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Como contribuir</a>
+    <button class="later" type="button" id="invLater">Agora não</button>
+  </div>
+</section>
 
 <div class="contents-scrim" id="contentsScrim"></div>
 <aside class="gnav" id="contentsDrawer" aria-labelledby="contentsTitle">
@@ -454,6 +555,19 @@ kbd{font-family:var(--f-display);font-size:.82em;border:1px solid currentColor;b
   <nav class="gnav-body" id="contentsNav" aria-label="Partes do guia"></nav>
   <p class="gnav-foot">A ordem segue os pré-requisitos das quests. ✓ feita · ● liberada no seu nível · ○ ainda não.</p>
 </aside>
+
+<div class="ov" id="conta" role="dialog" aria-modal="true" aria-labelledby="contaTitle" aria-hidden="true">
+  <div class="ov-head"><h2 id="contaTitle">Sua conta</h2><button class="tbtn" type="button" id="contaClose">Fechar <kbd>Esc</kbd></button></div>
+  <div class="conta-body" id="contaBody"></div>
+</div>
+
+<div class="senha-modal" id="senhaModal" hidden>
+  <div class="senha-card" role="dialog" aria-modal="true" aria-labelledby="senhaTitle">
+    <h2 id="senhaTitle">Trocar senha</h2>
+    <form id="passwordForm" class="conta-grid"></form>
+    <p class="small" id="passwordMsg"></p>
+  </div>
+</div>
 
 <script>
 /* =====================================================================
@@ -747,10 +861,21 @@ const TIPS = [
 
 /* ---------- Estado salvo ---------- */
 const KEY_DONE="wk-jornada-feitas", KEY_LV="wk-jornada-nivel", KEY_TH="wk-jornada-tema", KEY_SL="wk-jornada-slide";
+const KEY_AT="wk-jornada-quando", KEY_NOTES="wk-jornada-notas", KEY_NOTES_AT="wk-jornada-notas-quando";
 function load(k,def){ try{ const v=localStorage.getItem(k); return v==null?def:JSON.parse(v); }catch(e){ return def; } }
 function save(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 let done = load(KEY_DONE,{}); if(typeof done!=="object"||!done) done={};
 let level = Math.min(245, Math.max(1, parseInt(load(KEY_LV,1),10)||1));
+let markedAt = load(KEY_AT,{}); if(typeof markedAt!=="object"||!markedAt) markedAt={};
+let notes = load(KEY_NOTES,{}); if(typeof notes!=="object"||!notes) notes={};
+let notesAt = load(KEY_NOTES_AT,{}); if(typeof notesAt!=="object"||!notesAt) notesAt={};
+function setNote(id, val){
+  const text=String(val||"").slice(0,500);
+  if(text) notes[id]=text; else delete notes[id];
+  notesAt[id]=new Date().toISOString();
+  save(KEY_NOTES,notes); save(KEY_NOTES_AT,notesAt);
+  if(typeof contaAfterLocal==="function") contaAfterLocal("note",id);
+}
 
 /* ---------- Utilidades ---------- */
 const $ = s => document.querySelector(s);
@@ -793,6 +918,65 @@ const ART_ICONS = {
 };
 const gameArt = (key,cls="") => `<div class="game-art ${cls}" aria-hidden="true"><div class="game-art-icons">${(ART_ICONS[key]||ART_ICONS.heroi).map(name=>`<span class="game-art-icon">${iconSvg(name,"currentColor")}</span>`).join("")}</div></div>`;
 
+/* ---------- Classe Beléfone (versão 1.94) ----------
+   Fatos do jogo: níveis, zonas de cada quest de linhagem e efeito de cada passiva, escritos para este guia.
+   Fontes: devblog e notas de patch da Ankama, Waksim e Stratfu (ver "Fontes e créditos").
+   pic: print do jogo com marcações (ver belPic). u: true = zona com fontes divergentes. */
+const BEL_PRE = [
+  {h:"Achar o objeto mágico no fundo do mar da ilha", mapa:"tresor", p:"Ele fica num baú no meio da lagoa central. O jogo não marca o lugar: mergulhe e procure no centro.", pic:null},
+  {h:"Levar o objeto para Volubilis", p:"", pic:null},
+  {h:"Achar a entrada do Santuário Celeste", mapa:"ciel-1501", p:"O teleporte no alto da ilha manda você para o céu. O caminho muda todo dia e só uma das saídas leva ao santuário: as outras devolvem você para a ilha.", pic:null},
+  {h:"Liberar a entrada do santuário", mapa:"tourbillon", p:"A barreira não se abre por dentro. Ela é liberada da ilha, no redemoinho que fica no mar, ao sul.", pic:null},
+  {h:"Examinar o afresco", mapa:"temple", p:"Com a barreira aberta, ele está no fundo do salão grande do santuário.", pic:null}
+];
+const BEL = [
+  {k:"esm", mapa:"emeraude", nome:"Esmeralda", dragao:"Aerafal", c:"--a1", q:[
+    {z:"Reino Sadida", fr:"Royaume Sadida", p:"Sopro de Aerafal", e:"Depois de ativar a Belaura, os feitiços de ar ganham alcance, mas causam menos dano."},
+    {z:"Tainéla ou Astrub", fr:"Tainéla · Astrub", u:true, p:"Murmúrio", e:"Perde esquiva, mas ganha PM sempre que causa dano de ar."},
+    {z:"Ilha das Brumas", fr:"Île des Brumes", p:"Canto Esmeralda", e:"Os alvos da Belaura ganham PM. Ativar a Belaura custa 10% dos PV atuais."}]},
+  {k:"tur", mapa:"turquoise", nome:"Turquesa", dragao:"Aguabrial", c:"--a2", q:[
+    {z:"Prisão Marítima", fr:"Prison maritime", p:"Vocalizações", e:"A Drosera empurra o alvo 1 casa."},
+    {z:"Sufokia", fr:"Sufokia", p:"Talasso", e:"O dano de água marca o alvo. Quando a marca enche, ela cura o Beléfone. Em troca, os feitiços de água perdem alcance."},
+    {z:"Praia Selvagem", fr:"Plage Sauvage", p:"Canto Turquesa", e:"Os alvos da Belaura causam menos dano. Ativar a Belaura custa 10% dos PV atuais."}]},
+  {k:"pur", mapa:"pourpre", nome:"Púrpura", dragao:"Ignemikhal", c:"--side", q:[
+    {z:"Mina de Brâkmar", fr:"Mine de Brâkmar", p:"Sopro de Ignemikhal", e:"Ao terminar um teleporte, o Beléfone empurra 1 casa quem estiver colado nele."},
+    {z:"Estrada dos Mortos", fr:"Route des Morts", p:"Inflamação", e:"O dano de fogo marca o alvo. Quando a marca enche, o Beléfone ganha Cargas Dragontinas. Em troca, o alcance dos feitiços de fogo deixa de ser modificável."},
+    {z:"Gruta do Dor'Mor", fr:"Grotte du Dor'Mor", p:"Canto Púrpura", e:"Os alvos da Belaura ganham bônus de dano. Ativar a Belaura custa 10% dos PV atuais."}]},
+  {k:"ocr", mapa:"ocre", nome:"Ocre", dragao:"Terrakourial", c:"--a3", q:[
+    {z:"Ilha dos Wabbits", fr:"Île des Wabbits", p:"Égide da Fonte", e:"Troca o bloqueio por armadura: quanto mais combatentes colados no fim do turno, mais armadura."},
+    {z:"Saharach", fr:"Saharach", p:"Arkose", e:"O dano de terra vira os alvos de frente para o Beléfone."},
+    {z:"Bonta", fr:"Bonta", p:"Canto Ocre", e:"Os alvos da Belaura perdem PM. Ativar a Belaura custa 10% dos PV atuais."}]},
+  {k:"mar", mapa:"ivoire", nome:"Marfim", dragao:"Dardondakal", c:"--r-com", q:[
+    {z:"Banquisa dos Pingwins", fr:"Banquise des Mansots", p:"Luz da União", e:"Ativar a Belaura puxa os combatentes para perto do Beléfone."},
+    {z:"Ilha Sberg", fr:"Île Sberg", p:"Nascensão Luminosa", e:"No fim do turno, as Cargas Dragontinas são gastas para dobrar a recuperação de PW."},
+    {z:"Cume do Monte Zinit", fr:"Sommet du Mont Zinit", p:"Canto Marfim", e:"Os alvos da Belaura ganham PW. Ativar a Belaura custa 10% dos PV atuais."}]},
+  {k:"eba", mapa:"ebene", nome:"Ébano", dragao:"Grougalorasalar", c:"--r-rel", q:[
+    {z:"Espiral do Vazio", fr:"Spirale du Vide", p:"Metamorfose Obscura", e:"Ganha bônus de cura, e a Drosera passa a curar em vez de causar dano."},
+    {z:"Praia Maldita de Ereboria", fr:"Plage Maudite d'Éreboria", p:"Âncora das Trevas", e:"A Drosera estabiliza o alvo que estiver colado no Beléfone."},
+    {z:"Astrub", fr:"Astrub", p:"Canto Ébano", e:"Os alvos da Belaura perdem Parada. Ativar a Belaura custa 10% dos PV atuais."}]}
+];
+const BEL_LV = [65,125,185];
+const BEL_SF = "https://stratfu.fr/quetes/passifs-bellaphone-emplacement-des-lignees/";
+const belMapa = (f,txt) => `<a class="bel-map" href="${BEL_SF}${f}.webp" target="_blank" rel="noopener">${txt} <span class="small muted">(Stratfu)</span></a>`;
+const BEL_MAPS = [["Stratfu","https://stratfu.fr/quetes/passifs-bellaphone-emplacement-des-lignees/"],["Waksim","https://waksim.com/bellaphone"]];
+/* Prints do jogo com as marcações do guia por cima.
+   pic: {src (data URI), w, h, marks:[{t:"alvo",x,y} | {t:"chegada",x,y} | {t:"seta",x1,y1,x2,y2} | {t:"n",x,y,n}]} */
+function belPic(pic, alt){
+  if(!pic || !pic.src) return "";
+  const m = (pic.marks||[]).map(k=>{
+    if(k.t==="alvo") return `<circle cx="${k.x}" cy="${k.y}" r="26" fill="none" stroke="#06222b" stroke-width="11"/><circle cx="${k.x}" cy="${k.y}" r="26" fill="none" stroke="#ffd23f" stroke-width="6"/><circle cx="${k.x}" cy="${k.y}" r="5" fill="#ffd23f" stroke="#06222b" stroke-width="2"/>`;
+    if(k.t==="chegada") return `<circle cx="${k.x}" cy="${k.y}" r="14" fill="#5fe4ee" stroke="#06222b" stroke-width="3"/>`;
+    if(k.t==="seta") return `<line x1="${k.x1}" y1="${k.y1}" x2="${k.x2}" y2="${k.y2}" stroke="#06222b" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 16"/><line x1="${k.x1}" y1="${k.y1}" x2="${k.x2}" y2="${k.y2}" stroke="#5fe4ee" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 16" marker-end="url(#belArrow)"/>`;
+    if(k.t==="n") return `<circle cx="${k.x}" cy="${k.y}" r="15" fill="#1d8279" stroke="#ffffff" stroke-width="3"/><text x="${k.x}" y="${k.y+5.5}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="16" font-weight="700" fill="#fff">${k.n}</text>`;
+    return "";
+  }).join("");
+  return `<figure class="bel-fig"><svg viewBox="0 0 ${pic.w} ${pic.h}" role="img" aria-label="${esc(alt)}">
+      <defs><marker id="belArrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5fe4ee" stroke="#06222b" stroke-width="1"/></marker></defs>
+      <image href="${pic.src}" x="0" y="0" width="${pic.w}" height="${pic.h}"/>${m}</svg></figure>`;
+}
+const belId = (l,i) => `bel-${l.k}-${i+1}`;
+const belHave = () => BEL.reduce((n,l)=>n+l.q.filter((_,i)=>done[belId(l,i)]).length,0);
+
 /* ---------- Lista de slides ---------- */
 const S = [];
 S.push({k:"capa", title:"Capa"});
@@ -809,6 +993,7 @@ ACTS.forEach(a=>{
 });
 S.push({k:"dicas", title:"Dicas"});
 S.push({k:"fim", title:"Fim de jogo e novidades"});
+S.push({k:"belefone", title:"Classe Beléfone"});
 S.push({k:"glossario", title:"Glossário PT ↔ FR"});
 S.push({k:"fontes", title:"Fontes e créditos"});
 const slideOf = id => S.findIndex(s=>s.q && s.q.id===id);
@@ -831,6 +1016,7 @@ const NAV_IC = {
   emotes:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/>',
   dicas:'<path d="M9 17c0-3-4-4.5-4-9a7 7 0 0 1 14 0c0 4.5-4 6-4 9z"/><path d="M9.5 20h5"/>',
   fim:'<path d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8z"/>',
+  belefone:'<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   glossario:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 8h6M9 12h4"/>',
   fontes:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'
 };
@@ -883,7 +1069,7 @@ function renderContents(){
               post:`<span class="lvv">${lvTxt(q)}</span>`, aria:`Secundária: ${plain(q.pt)}, nível ${lvTxt(q)}, ${navStatusTxt(q)}`})).join("") : ""}
       </div></section>`;
   });
-  h += `<section class="ng"><div class="ng-label">Referência</div>${["dicas","fim","glossario","fontes"].map(top).join("")}</section>
+  h += `<section class="ng"><div class="ng-label">Referência</div>${["dicas","fim","belefone","glossario","fontes"].map(top).join("")}</section>
         <p class="gnav-empty" id="navEmpty" hidden>Nada encontrado.</p>`;
   const body=$("#contentsNav"), y=body.scrollTop;
   body.innerHTML=h; body.scrollTop=y;
@@ -992,6 +1178,7 @@ const R = {
           <div class="fact"><strong>${level}</strong><span>seu nível agora</span></div>
           <div class="fact"><strong>${c.dm} / ${c.tm}</strong><span>da história feita</span><div class="bar"><i style="width:${100*c.dm/c.tm}%"></i></div></div>
           <div class="fact"><strong>${c.ds} / ${c.ts}</strong><span>secundárias feitas</span><div class="bar"><i style="width:${100*c.ds/c.ts}%"></i></div></div>
+          <div class="fact"><strong>${emHave()} / ${EMOTES.length}</strong><span>emotes do templo</span><div class="bar"><i style="width:${EMOTES.length?100*emHave()/EMOTES.length:0}%"></i></div></div>
         </div>
         <div class="cta"><button class="btn" type="button" data-go="1">Começar →</button><span class="small muted">Use <kbd>←</kbd> <kbd>→</kbd> para passar as páginas, ou o menu do guia (<kbd>M</kbd>) para pular direto a uma parte.</span></div>
       </div></div></div>`;
@@ -1011,8 +1198,9 @@ const R = {
           <div class="col"><h3>Logo à frente (até +20 níveis)</h3><ul class="mini" id="listNext"></ul></div>
           <div class="col"><h3>Para upar nesta faixa</h3><div id="xpTip" class="small"></div></div>
         </div>
+        <div id="stillBox"></div>
       </div>
-      <p class="small muted">Clique numa quest para ir à página dela. O nível fica salvo neste navegador e muda o mapa, o menu e as páginas seguintes.</p>
+      <p class="small muted">Clique numa quest para ir à página dela. O nível e as etapas ficam neste navegador. Com a conta, o personagem leva isso para outro aparelho. Tema, página aberta e menu ficam neste aparelho.</p>
     </div></div>`;
   },
   mapa(){
@@ -1051,6 +1239,7 @@ const R = {
           <dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${rich(v)}</dd>`).join("")}</dl>
           ${q.dica?`<div class="dica">${iconSvg("bulb","var(--ac)",26)}<div>${rich(q.dica)}</div></div>`:""}
           <label class="done-box"><input type="checkbox" data-ck="${q.id}" ${done[q.id]?"checked":""}> Já fiz esta etapa</label>
+          <label class="note-box">Nota só sua<textarea data-note="${q.id}" maxlength="500" placeholder="Só você vê isto">${esc(notes[q.id]||"")}</textarea></label>
           <div class="qlinks"><a href="${q.src}" target="_blank" rel="noopener">Abrir o guia desta etapa (${srcName(q.src)})</a>${q.extra==="emotes"?`<button type="button" class="linkbtn" data-go="${extraOf(q)}">Ver os ${EMOTES.length} emotes do templo</button>`:""}<button type="button" class="linkbtn" data-go="${IDX_MAPA}">Ver no mapa</button></div>
         </div>
       </div>
@@ -1129,10 +1318,67 @@ const R = {
             <li>${rich("Versão 1.86, {brumas}: o nível máximo passou para 245, com seis masmorras novas.")}</li>
             <li>${rich("Versão 1.92 (16/06/2026), {refugio}: espaço pessoal novo. Os {arquimonstros} passaram a ser enfrentados em {masmorraComp}, ativando {estelas}.")}</li>
             <li>${rich("Versão 1.93 (atual, 1.93.1): mais de 25 famílias novas, {amuletos} e mais de 90 criaturas para criar no {refugio}.")}</li>
-            <li>Anunciado: uma classe nova para o fim de 2026, em Dofus, Dofus Touch e Wakfu.</li>
+            <li>Versão 1.94 (atual, 1.94.3): a classe nova, o Beléfone, e a ilha dos Beléfones. <button type="button" class="linkbtn" data-go="${S.findIndex(s=>s.k==="belefone")}">Ver as linhagens e passivas</button></li>
           </ul></div>
         </div>
       </div></div></div>`;
+  },
+  belefone(){
+    const have=belHave(), total=BEL.length*3;
+    const step=(st,n)=>`<li class="bel-step">
+        <span class="bel-n" aria-hidden="true">${n}</span>
+        <div><h3>${esc(st.h)}</h3>${st.p?`<p>${esc(st.p)}</p>`:""}
+        ${st.mapa?belMapa(st.mapa,"Ver o mapa deste passo"):""}
+        ${belPic(st.pic, `Print do passo ${n}: ${st.h}`)}</div>
+      </li>`;
+    return `<div class="sl-in"><div class="wrap">
+      <div class="bel-head">
+        <div><div class="eyebrow">Classe nova · versão 1.94</div><h2>Beléfone: linhagens e passivas</h2>
+        <p class="muted" style="margin-top:6px">As passivas do Beléfone vêm de quests. São 6 linhagens, cada uma ligada a um dragão, e cada linhagem tem 3 quests, nos níveis 65, 125 e 185. Cada quest feita sobe a linhagem um nível e libera uma passiva: 18 no total. Uma passiva liberada pode ser usada com qualquer linhagem ativa.</p></div>
+        <aside class="bel-box bel-sum" aria-label="Resumo das linhagens">
+          <div class="card-top"><h3>As 6 linhagens</h3><span class="chip ${have===total?"c-ok":"c-wait"}">${have===total?"todas liberadas":`${have} de ${total} passivas`}</span></div>
+          <ul>${BEL.map(l=>{ const n=l.q.filter((_,i)=>done[belId(l,i)]).length;
+            return `<li style="--lc:var(${l.c})"><span class="bel-dot" aria-hidden="true"></span><b>${l.nome}</b><span class="muted">dragão ${l.dragao}</span><span class="bel-pips" aria-label="${n} de 3 passivas liberadas">${[0,1,2].map(i=>`<i class="${i<n?"on":""}"></i>`).join("")}</span></li>`; }).join("")}</ul>
+        </aside>
+      </div>
+
+      <div class="bel-two">
+      <section class="bel-box">
+        <div class="card-top"><h3>Antes de tudo: Os segredos dos Beléfones</h3>
+          <input type="checkbox" data-ck="bel-pre" ${done["bel-pre"]?"checked":""} aria-label="Marcar Os segredos dos Beléfones como feita"></div>
+        <p class="muted">Quest feita na ilha dos Beléfones. As partes em que todo mundo se perde são o céu (passo 3) e o santuário (passos 4 e 5).</p>
+        <ol class="bel-steps">${BEL_PRE.map((st,i)=>step(st,i+1)).join("")}</ol>
+      </section>
+
+      <section class="bel-box">
+        <h3>Como funciona cada quest de linhagem</h3>
+        <ol class="bel-steps">
+          ${step({h:"Achar o teleporte escondido",p:"Cada quest tem um teleporte secreto numa zona diferente (veja a tabela). Ele só funciona para um Beléfone que esteja com aquela quest em andamento: outro personagem, ou um Beléfone sem a quest, não consegue usar."},1)}
+          ${step({h:"Fazer a prova",p:"Vencida a prova, a linhagem sobe um nível e a passiva fica liberada."},2)}
+        </ol>
+      </section>
+      </div>
+
+      <div class="bel-scroll"><table class="bel-tab">
+        <thead><tr><th>Linhagem</th>${BEL_LV.map((lv,i)=>`<th>${"I".repeat(i+1)} · nível ${lv}</th>`).join("")}</tr></thead>
+        <tbody>${BEL.map(l=>`<tr style="--lc:var(${l.c})"><td><b>${l.nome}</b><small>dragão ${l.dragao}</small></td>
+          ${l.q.map((q,i)=>`<td><span title="${esc(q.fr)}">${esc(q.z)}</span>${q.u?' <span class="chip c-unsure" title="O Waksim indica Tainéla e o Stratfu indica Astrub">a confirmar</span>':""}</td>`).join("")}</tr>`).join("")}</tbody>
+      </table></div>
+
+      <div class="cards bel-cards">${BEL.map(l=>`<div class="card bel-card" style="--lc:var(${l.c})">
+        <div class="card-top"><h3>Linhagem ${l.nome}</h3><span class="small muted">${l.dragao}</span></div>
+        <ul class="bel-pas">${l.q.map((q,i)=>`<li class="${done[belId(l,i)]?"have":""}">
+          <label><input type="checkbox" data-ck="${belId(l,i)}" ${done[belId(l,i)]?"checked":""} aria-label="Já liberei ${esc(q.p)}">
+          <span><b>${"I".repeat(i+1)} · ${esc(q.p)}</b> <span class="small muted">nível ${BEL_LV[i]}, ${esc(q.z)}</span><br>${esc(q.e)}</span></label>
+          ${belMapa(`${l.mapa}-${i+1}`,`Mapa do teleporte em ${esc(q.z)}`)}
+          ${belPic(q.pic, `Onde fica o teleporte da linhagem ${l.nome} ${"I".repeat(i+1)}, em ${q.z}`)}
+        </li>`).join("")}</ul>
+        <p class="small bel-maps">Mapa interativo com todos os teleportes: <a href="${BEL_MAPS[1][1]}" target="_blank" rel="noopener">Waksim</a></p>
+      </div>`).join("")}</div>
+
+      <p class="small muted">Os nomes das passivas em português podem mudar um pouco no jogo. Para ver o ponto exato de cada teleporte no mapa, use os guias da página de fontes.</p>
+      <div class="qlinks"><a href="https://stratfu.fr/quetes/passifs-bellaphone-emplacement-des-lignees/" target="_blank" rel="noopener">Mapas dos teleportes no Stratfu</a><a href="https://waksim.com/bellaphone" target="_blank" rel="noopener">Mapa interativo no Waksim</a></div>
+    </div></div>`;
   },
   glossario(){
     return `<div class="sl-in"><div class="wrap">
@@ -1156,6 +1402,7 @@ const R = {
             <li><a href="https://wakfu.cdn.ankama.com/gamedata/config.json" target="_blank" rel="noopener">Ankama – dados públicos do jogo (itens, tipos e efeitos)</a></li>
             <li><a href="https://www.jeuxonline.info/actualite/64936/wakfu-ile-brumes-debarque-nouveaux-defis-boss-legendaire" target="_blank" rel="noopener">JeuxOnLine – ${esc(GL.brumas[0])}</a> · <a href="https://www.jeuxonline.info/video/21745/wakfu-presente-nouvelle-feature-havre-enclos" target="_blank" rel="noopener">${esc(GL.refugio[0])}</a></li>
             <li><a href="https://steamcommunity.com/app/215080/announcements/?l=portuguese" target="_blank" rel="noopener">Steam – anúncios do Wakfu</a></li>
+            <li>Classe Beléfone: <a href="https://www.wakfu.com/en/mmorpg/news/devblog/tickets/1772500-devblog-bellaphone-lineage" target="_blank" rel="noopener">devblog das linhagens (Ankama)</a> · <a href="https://www.wakfu.com/en/mmorpg/news/patch-notes/1773140-bellaphones/details" target="_blank" rel="noopener">notas da versão 1.94</a> · <a href="https://waksim.com/bellaphone" target="_blank" rel="noopener">Waksim</a> · <a href="https://stratfu.fr/quetes/passifs-bellaphone-emplacement-des-lignees/" target="_blank" rel="noopener">Stratfu</a> (zonas das quests, onde ficam os teleportes e dicas da quest da ilha; o texto da página do Beléfone foi escrito para este guia)</li>
           </ul>
           <p class="small muted">As ilustrações usam ícones vetoriais feitos para esta página, exceto os ícones dos emojis essenciais, recortados das tabelas de emotes do Method Wakfu (arte da Ankama). Página feita por fã, sem ligação com a Ankama.</p>
         </div>
@@ -1236,6 +1483,24 @@ function drawNow(){
   $("#listNext").innerHTML = next.length ? cap(next,7) : `<li class="empty">Nada novo nos próximos 20 níveis.</li>`;
   const x = XP.find(t=>level<=t.to) || XP[XP.length-1];
   $("#xpTip").innerHTML = `<p>${rich(x.txt)}</p><p style="margin-top:8px"><a href="${x.url}" target="_blank" rel="noopener">Abrir o guia de XP do Method</a></p>`;
+  drawRewards();
+}
+function drawRewards(){
+  const box=$("#stillBox"); if(!box) return;
+  const map=new Map();
+  for(const q of Q){
+    if(done[q.id] || !RW[q.id]) continue;
+    for(const [id,qty] of RW[q.id].itens){
+      const it=ITENS[id]; if(!it || it.cat==="historia") continue;
+      const cur=map.get(String(id)) || {name:it.pt, qty:0};
+      cur.qty+=qty; map.set(String(id), cur);
+    }
+  }
+  const list=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name,"pt"));
+  const bel = typeof belHave==="function" ? `<p class="small muted">Passivas do Beléfone: ${belHave()} de ${BEL.reduce((n,l)=>n+l.q.length,0)}.</p>` : "";
+  if(!list.length){ box.innerHTML=`<h3>Itens das etapas que faltam</h3><p class="small muted">Nenhuma recompensa de item pendente.</p>${bel}`; return; }
+  const shown=list.slice(0,12);
+  box.innerHTML=`<h3>Itens que as etapas pendentes ainda entregam</h3><ul class="mini">${shown.map(x=>`<li>${esc(x.name)}${x.qty>1?` ×${x.qty}`:""}</li>`).join("")}</ul>${list.length>12?`<p class="small muted">e mais ${list.length-12} itens</p>`:""}${bel}`;
 }
 function drawGlossary(){
   if(!$("#glBody")) return;
@@ -1320,6 +1585,7 @@ function openContents(focusSearch){
     document.body.classList.add("nav-open");
   }
   syncNavBtn();
+  placeContaBtn();
   const active=$("#contentsNav [aria-current='page']");
   if(active) active.scrollIntoView({block:"nearest"});
   if(focusSearch===true) $("#navFind").focus();
@@ -1334,11 +1600,18 @@ function closeContents(){
     contentsLastFocus=null;
   }
   syncNavBtn();
+  placeContaBtn();
+}
+function placeContaBtn(){
+  const btn=$("#contaBtn"); if(!btn) return;
+  if(navShown()) $("#contentsDrawer").append(btn);
+  else $("#prevBtn").before(btn);
 }
 const toggleContents = () => navShown() ? closeContents() : openContents();
 if(navPref.collapsed) document.body.classList.add("nav-collapsed");
-wideMQ.addEventListener("change",()=>{ document.body.classList.remove("nav-open"); syncNavBtn(); });
+wideMQ.addEventListener("change",()=>{ document.body.classList.remove("nav-open"); syncNavBtn(); placeContaBtn(); });
 syncNavBtn();
+placeContaBtn();
 
 /* ---------- Ficha ---------- */
 let openId=null, lastFocus=null;
@@ -1350,6 +1623,7 @@ function fillDrawer(id){
   $("#drTitle").innerHTML=rich(q.pt);
   $("#drChips").innerHTML=typeChip(q)+unsureChip(q)+statusChip(q);
   $("#drCheck").checked=!!done[q.id];
+  const note=$("#drNote"); if(note){ note.dataset.note=id; note.value=notes[id]||""; }
   const rows=[["O que é",q.o],["Pré-requisito",q.req]]; if(!RW[q.id] && q.rec) rows.push(["Recompensas",q.rec]); if(q.dica) rows.push(["Dica",q.dica]);
   if(q.u) rows.push(["Atenção","O nível e os detalhes vieram de um resumo do catálogo do WakfuLabs. Confira no jogo antes de planejar em cima disso."]);
   $("#drDl").innerHTML=rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${rich(v)}</dd></div>`).join("");
@@ -1378,11 +1652,12 @@ function flashEmote(n){
 function openQuest(id){ const q=Q.find(x=>x.id===id); if(!q) return; if(!isStory(q)) openDrawer(id); else go(slideOf(id)); }
 
 /* ---------- Estado ---------- */
-function setDone(id,val){ if(val) done[id]=true; else delete done[id]; save(KEY_DONE,done); renderContents(); rerender(); if(openId) fillDrawer(openId); }
+function setDone(id,val){ if(val) done[id]=true; else delete done[id]; markedAt[id]=new Date().toISOString(); save(KEY_DONE,done); save(KEY_AT,markedAt); renderContents(); rerender(); if(openId) fillDrawer(openId); if(typeof contaAfterLocal==="function") contaAfterLocal("mark",id); }
 function setLevel(v){
   level=Math.min(245,Math.max(1,parseInt(v,10)||1)); save(KEY_LV,level);
   const r=$("#lvRange"), n=$("#lvNum"); if(r) r.value=level; if(n) n.value=level;
   renderContents(); drawNow(); updateChrome();
+  if(typeof contaAfterLocal==="function") contaAfterLocal("level");
 }
 
 /* ---------- Tema e tela cheia ---------- */
@@ -1435,7 +1710,11 @@ document.addEventListener("keydown",e=>{
   const t=e.target, tag=(t.tagName||"");
   const typing = (tag==="INPUT" && t.type!=="checkbox") || tag==="TEXTAREA" || tag==="SELECT";
   if(e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.key==="Escape" && typeof closeSenha==="function" && closeSenha()) return;
+  if(e.key==="Escape" && $("#conta") && $("#conta").classList.contains("on")){ if(typeof closeConta==="function") closeConta(); return; }
+  if($("#conta") && $("#conta").classList.contains("on")) return;
   if(e.key==="Escape"){
+    if(!$("#invite").hidden){ closeInvite(); return; }
     if(t.id==="navFind" && t.value){ t.value=""; filterNav(); return; }
     if(navIsDrawerOpen()){ closeContents(); return; } if(openId){ closeDrawer(); return; } if($("#ov").classList.contains("on")){ closeOv(); return; }
     if(t.id==="navFind"){ t.blur(); return; } }
@@ -1471,10 +1750,29 @@ deck.addEventListener("touchend",e=>{
 
 window.addEventListener("hashchange",()=>{ const n=parseInt(location.hash.slice(1),10); if(n>=1 && n<=S.length && n-1!==cur) go(n-1); });
 
+window.wk = {
+  get done(){return done}, set done(v){done=v},
+  get level(){return level}, set level(v){level=v},
+  get notes(){return notes}, set notes(v){notes=v},
+  get notesAt(){return notesAt}, set notesAt(v){notesAt=v},
+  get markedAt(){return markedAt}, set markedAt(v){markedAt=v},
+  save, esc, setNote,
+  refresh(){ renderContents(); if(cur>=0) rerender(); drawNow(); updateChrome(); if(openId) fillDrawer(openId); }
+};
+
+/* ---------- Aviso da primeira visita ---------- */
+const KEY_INV="wk-jornada-aviso";
+function closeInvite(){ $("#invite").hidden=true; save(KEY_INV,1); }
+$("#invClose").addEventListener("click",closeInvite);
+$("#invLater").addEventListener("click",closeInvite);
+$("#invite").querySelectorAll("a").forEach(a=>a.addEventListener("click",closeInvite));
+if(!load(KEY_INV,0)) setTimeout(()=>{ $("#invite").hidden=false; },700);
+
 /* ---------- Início ---------- */
 applyTheme(load(KEY_TH,null));
 const fromHash=parseInt(location.hash.slice(1),10);
 go(fromHash>=1 && fromHash<=S.length ? fromHash-1 : Math.min(S.length-1, Math.max(0, parseInt(load(KEY_SL,0),10)||0)));
 </script>
+<script src="conta.js" defer></script>
 </body>
 </html>

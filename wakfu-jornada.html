@@ -271,6 +271,8 @@ kbd{font-family:var(--f-display);font-size:.82em;border:1px solid currentColor;b
 @media (max-width:640px){ .drawer{top:auto;bottom:0;height:86%;width:100%;border-left:0;border-top:4px solid var(--frame);border-radius:18px 18px 0 0;transform:translateY(105%)} }
 
 /* Aviso da primeira visita: convite para contribuir */
+.invite[hidden]{display:none}
+.invite p.hint{font-size:.84rem}
 .invite{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:60;width:min(380px,calc(100% - 32px));background:var(--paper);color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--brand);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;animation:invIn .3s ease}
 .invite h2{font-family:var(--f-display);font-size:1.22rem;line-height:1.2;text-wrap:balance;padding-right:34px;margin:0}
 .invite p{margin:0;color:var(--mute);font-size:.94rem;line-height:1.45}
@@ -535,6 +537,7 @@ body:not(.srv) .srv-only{display:none!important}
   <button class="close" id="invClose" type="button" aria-label="Fechar o aviso">×</button>
   <h2 id="invTitle">Quer ajudar a alimentar e evoluir o projeto?</h2>
   <p>O guia é aberto no GitHub. Faça um fork, corrija ou acrescente o que quiser e mande um pull request: cada contribuição é revisada antes de entrar.</p>
+  <p class="hint">Para fazer o fork é preciso estar logado no GitHub. Quem ainda não tem conta cria uma de graça, e o GitHub volta direto para o fork.</p>
   <div class="acts">
     <a class="go" href="https://github.com/Sparna/wakfu/fork" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7M12 12v5"/></svg>Fazer um fork</a>
     <a class="alt" href="https://github.com/Sparna/wakfu/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Como contribuir</a>
